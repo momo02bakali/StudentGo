@@ -1,0 +1,100 @@
+import type { ApplicationAdminRecord, JobOffer, JobWritePayload } from '../types';
+import { getAdminToken, setAdminToken } from './authClient';
+
+const JOBS_BASE_URL = (import.meta.env.VITE_JOBS_API_URL as string | undefined)?.replace(/\/+$/, '') || '/api/jobs';
+
+interface ApiErrorPayload {
+  error?: string;
+}
+
+async function jobsFetch<T>(
+  path = '',
+  options: { method?: string; body?: unknown; auth?: boolean } = {}
+): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (options.auth) {
+    const token = getAdminToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+
+  const init: RequestInit = {
+    method: options.method ?? 'GET',
+    headers
+  };
+  if (options.body !== undefined && init.method !== 'GET') {
+    init.body = JSON.stringify(options.body);
+  }
+
+  const res = await fetch(`${JOBS_BASE_URL}${path}`, init);
+  let payload: unknown = null;
+  try {
+    payload = await res.json();
+  } catch {
+    payload = null;
+  }
+
+  if (res.status === 401 && options.auth) {
+    setAdminToken(null);
+  }
+
+  if (!res.ok) {
+    const errMsg = (payload as ApiErrorPayload | null)?.error ?? "Erreur du service d'offres.";
+    throw new Error(errMsg);
+  }
+
+  return payload as T;
+}
+
+export const jobsClient = {
+  async listApprovedJobs(): Promise<JobOffer[]> {
+    return await jobsFetch<JobOffer[]>('');
+  },
+
+  async submitEnterpriseJob(payload: JobWritePayload): Promise<JobOffer> {
+    return await jobsFetch<JobOffer>('/submit', { method: 'POST', body: payload });
+  },
+
+  async applyToJob(
+    jobId: string,
+    input: { name: string; email: string; cvFilename?: string; phone?: string; message?: string }
+  ): Promise<{ success: boolean; id: string }> {
+    return await jobsFetch<{ success: boolean; id: string }>(`/${encodeURIComponent(jobId)}/apply`, {
+      method: 'POST',
+      body: input
+    });
+  },
+
+  async subscribeAlert(email: string, filters: Record<string, string>): Promise<{ success: boolean; id: string }> {
+    return await jobsFetch<{ success: boolean; id: string }>('/alerts', {
+      method: 'POST',
+      body: { email, filters }
+    });
+  },
+
+  async listAllJobsAdmin(): Promise<JobOffer[]> {
+    return await jobsFetch<JobOffer[]>('/admin/all', { auth: true });
+  },
+
+  async listApplicationsAdmin(): Promise<ApplicationAdminRecord[]> {
+    return await jobsFetch<ApplicationAdminRecord[]>('/admin/applications', { auth: true });
+  },
+
+  async adminCreateJob(payload: JobWritePayload): Promise<JobOffer> {
+    return await jobsFetch<JobOffer>('/admin', { method: 'POST', body: payload, auth: true });
+  },
+
+  async adminUpdateJob(id: string, payload: JobWritePayload): Promise<JobOffer> {
+    return await jobsFetch<JobOffer>(`/admin/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: payload,
+      auth: true
+    });
+  },
+
+  async adminDeleteJob(id: string): Promise<void> {
+    await jobsFetch(`/admin/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true });
+  }
+};

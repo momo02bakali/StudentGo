@@ -1,0 +1,161 @@
+package be.studentgo.auth;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class AuthServiceIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Test
+    void healthEndpointReturnsConnectedAndSecurityHeaders() throws Exception {
+        mockMvc.perform(get("/api/auth/health"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("ok"))
+            .andExpect(jsonPath("$.database").value("connected"))
+            .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+            .andExpect(header().string("X-Frame-Options", "DENY"));
+    }
+
+    @Test
+    void studentRegistrationLoginAndIsolationWorks() throws Exception {
+        String registerPayload = """
+            {"name":"Alice Martin","email":"alice@student.ulb.be","password":"secret123","university":"ULB Solbosch"}
+            """;
+
+        mockMvc.perform(post("/api/auth/students/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registerPayload))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.success").value(true))
+            .andExpect(jsonPath("$.user.role").value("student"))
+            .andExpect(jsonPath("$.user.email").value("alice@student.ulb.be"));
+
+        // Duplicate email rejected with 409
+        mockMvc.perform(post("/api/auth/students/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registerPayload))
+            .andExpect(status().isConflict());
+
+        // Student login succeeds
+        mockMvc.perform(post("/api/auth/students/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"alice@student.ulb.be","password":"secret123"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.user.name").value("Alice Martin"));
+
+        // Student cannot log in as enterprise (strict table separation)
+        mockMvc.perform(post("/api/auth/enterprises/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"alice@student.ulb.be","password":"secret123"}
+                    """))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void enterpriseRejectsInvalidBelgianVatAtBoundary() throws Exception {
+        mockMvc.perform(post("/api/auth/enterprises/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"companyName":"Bad VAT Co","email":"badvat@corp.be","password":"secret123","vatNumber":"123","sector":"Tech"}
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error", containsString("TVA/BCE")));
+    }
+
+    @Test
+    void adminLifecycleProfilesPasswordResetAndAccountDeletion() throws Exception {
+        // Unauthenticated requests blocked with 401
+        mockMvc.perform(get("/api/auth/admin/students")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/auth/admin/enterprises")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/auth/admin/verify")).andExpect(status().isUnauthorized());
+
+        // Register an enterprise to manage
+        MvcResult entRes = mockMvc.perform(post("/api/auth/enterprises/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"companyName":"Odoo Test SA","email":"hr@odootest.be","password":"oldpass","vatNumber":"BE 0477.472.701","sector":"Tech"}
+                    """))
+            .andExpect(status().isCreated())
+            .andReturn();
+        long entId = objectMapper.readTree(entRes.getResponse().getContentAsString()).get("user").get("id").asLong();
+
+        // Admin login using bootstrapped test admin
+        MvcResult loginRes = mockMvc.perform(post("/api/auth/admin/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"username":"testadmin","password":"testpassword"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.success").value(true))
+            .andReturn();
+
+        JsonNode loginJson = objectMapper.readTree(loginRes.getResponse().getContentAsString());
+        String token = loginJson.get("token").asText();
+
+        // Inter-service token verification succeeds
+        mockMvc.perform(get("/api/auth/admin/verify").header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.username").value("testadmin"));
+
+        // Enterprise list never exposes passwordHash
+        mockMvc.perform(get("/api/auth/admin/enterprises").header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].passwordStatus").value("bcrypt_protected"))
+            .andExpect(result -> {
+                String body = result.getResponse().getContentAsString();
+                org.hamcrest.MatcherAssert.assertThat(body, not(containsString("passwordHash")));
+                org.hamcrest.MatcherAssert.assertThat(body, not(containsString("$2a$")));
+            });
+
+        // Admin resets enterprise password -> login works with new password
+        mockMvc.perform(post("/api/auth/admin/reset-password")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"accountType\":\"enterprise\",\"id\":" + entId + ",\"newPassword\":\"newpass99\"}"))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/auth/enterprises/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"hr@odootest.be","password":"newpass99"}
+                    """))
+            .andExpect(status().isOk());
+
+        // Admin deletes enterprise account
+        mockMvc.perform(delete("/api/auth/admin/accounts/enterprise/" + entId)
+                .header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk());
+
+        // Admin logout revokes session
+        mockMvc.perform(post("/api/auth/admin/logout").header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk());
+        mockMvc.perform(get("/api/auth/admin/verify").header("Authorization", "Bearer " + token))
+            .andExpect(status().isUnauthorized());
+    }
+}

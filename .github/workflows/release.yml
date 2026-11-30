@@ -1,0 +1,97 @@
+name: ci-and-release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Run JUnit tests — auth-service
+        working-directory: services/auth-service
+        run: ./mvnw -B test
+
+      - name: Run JUnit tests — jobs-service
+        working-directory: services/jobs-service
+        run: ./mvnw -B test
+
+      - name: Typecheck, Vitest & Build — React frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Verify all 3 Docker images build cleanly
+        run: |
+          docker build -t studentgo-auth:ci ./services/auth-service
+          docker build -t studentgo-jobs:ci ./services/jobs-service
+          docker build -t studentgo-web:ci ./frontend
+
+  release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v4
+        with:
+          release-type: simple
+
+      - if: steps.rp.outputs.release_created
+        uses: actions/checkout@v4
+
+      - if: steps.rp.outputs.release_created
+        name: Build and push 3 versioned Docker images
+        run: |
+          VERSION="${{ steps.rp.outputs.version }}"
+          WEB_IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/studentgo-web:${VERSION}"
+          AUTH_IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/studentgo-auth:${VERSION}"
+          JOBS_IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/studentgo-jobs:${VERSION}"
+
+          echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+
+          docker build -t "${WEB_IMAGE}" ./frontend
+          docker build -t "${AUTH_IMAGE}" ./services/auth-service
+          docker build -t "${JOBS_IMAGE}" ./services/jobs-service
+
+          docker push "${WEB_IMAGE}"
+          docker push "${AUTH_IMAGE}"
+          docker push "${JOBS_IMAGE}"
+
+          echo "WEB_IMAGE=${WEB_IMAGE}" >> "$GITHUB_ENV"
+          echo "AUTH_IMAGE=${AUTH_IMAGE}" >> "$GITHUB_ENV"
+          echo "JOBS_IMAGE=${JOBS_IMAGE}" >> "$GITHUB_ENV"
+
+      - if: steps.rp.outputs.release_created
+        name: Deploy versioned microservices stack via SSH
+        run: |
+          echo "${{ secrets.SSH_KEY }}" > deploy_key && chmod 600 deploy_key
+          SSH_OPTS="-i deploy_key -o StrictHostKeyChecking=no"
+          scp $SSH_OPTS docker-compose.yml ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/
+          scp -r $SSH_OPTS docker ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/
+          ssh $SSH_OPTS ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
+            "WEB_IMAGE=${WEB_IMAGE} AUTH_IMAGE=${AUTH_IMAGE} JOBS_IMAGE=${JOBS_IMAGE} docker compose pull && WEB_IMAGE=${WEB_IMAGE} AUTH_IMAGE=${AUTH_IMAGE} JOBS_IMAGE=${JOBS_IMAGE} docker compose up -d && docker compose ps"

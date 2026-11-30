@@ -1,0 +1,267 @@
+import { useState } from 'react';
+import type { EnterpriseSubTab, JobOffer, JobWritePayload } from '../types';
+import { CONTRACT_TYPES, SECTORS } from '../utils/domain';
+
+interface EnterprisePortalProps {
+  t: Record<string, string>;
+  activeApprovedCount: number;
+  onSubmitJob: (payload: JobWritePayload) => Promise<JobOffer>;
+}
+
+export function EnterprisePortal({ t, activeApprovedCount, onSubmitJob }: EnterprisePortalProps) {
+  const [subTab, setSubTab] = useState<EnterpriseSubTab>('post_job');
+  const [title, setTitle] = useState('');
+  const [employer, setEmployer] = useState('');
+  const [city, setCity] = useState('Brussels');
+  const [sector, setSector] = useState('Horeca');
+  const [contractType, setContractType] = useState('Dimona 650h');
+  const [wage, setWage] = useState('14.5');
+  const [description, setDescription] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await onSubmitJob({
+        title: title.trim(),
+        employer: employer.trim() || 'Votre Entreprise',
+        city,
+        sector,
+        contractType,
+        wage: Number(wage) || 14.5,
+        description: description.trim(),
+        requirements: ['Langue FR/NL', 'Contingent Dimona 650h disponible']
+      });
+      setTitle('');
+      setEmployer('');
+      setDescription('');
+      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Impossible d'enregistrer l'offre.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="container tool-page">
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          flexWrap: 'wrap',
+          gap: '1rem',
+          marginBottom: '1.5rem'
+        }}
+      >
+        <div>
+          <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>{t.postJobTitle}</h2>
+          <p style={{ color: 'var(--text-muted)', maxWidth: '640px' }}>{t.employerSubtitle}</p>
+        </div>
+        <div className="kpi-card" style={{ padding: '0.75rem 1.25rem' }}>
+          <div className="kpi-label">📢 Offres actives</div>
+          <div className="kpi-value" style={{ fontSize: '1.3rem' }}>
+            {activeApprovedCount} Offres
+          </div>
+        </div>
+      </div>
+
+      <div className="tab-switch-group" style={{ marginBottom: '1.25rem' }}>
+        <button
+          type="button"
+          className={`lang-btn ${subTab === 'post_job' ? 'active' : ''}`}
+          onClick={() => setSubTab('post_job')}
+        >
+          📝 Publier une offre
+        </button>
+        <button
+          type="button"
+          className={`lang-btn ${subTab === 'pricing' ? 'active' : ''}`}
+          onClick={() => setSubTab('pricing')}
+        >
+          💶 Tarifs
+        </button>
+      </div>
+
+      {subTab === 'post_job' ? (
+        <div className="tool-box-card">
+          {submitted ? (
+            <div className="success-box">
+              <h3 style={{ fontWeight: 800, color: 'var(--accent-emerald)' }}>
+                ✓ Offre enregistrée avec succès !
+              </h3>
+              <p style={{ color: 'var(--text-muted)', margin: '0.4rem 0 1rem' }}>
+                Votre offre a été sauvegardée en base de données et est en attente de validation par un
+                administrateur.
+              </p>
+              <button type="button" className="btn-secondary" onClick={() => setSubmitted(false)}>
+                Publier une autre offre
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div className="form-row-2">
+                <div>
+                  <label className="form-label" htmlFor="ent-title">
+                    Intitulé du poste *
+                  </label>
+                  <input
+                    id="ent-title"
+                    type="text"
+                    required
+                    minLength={3}
+                    className="custom-input no-icon"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Ex : Étudiant Serveur Weekend"
+                  />
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="ent-employer">
+                    Entreprise
+                  </label>
+                  <input
+                    id="ent-employer"
+                    type="text"
+                    className="custom-input no-icon"
+                    value={employer}
+                    onChange={(e) => setEmployer(e.target.value)}
+                    placeholder="Nom de votre entreprise"
+                  />
+                </div>
+              </div>
+
+              <div className="form-row-3">
+                <div>
+                  <label className="form-label" htmlFor="ent-city">
+                    Ville
+                  </label>
+                  <select
+                    id="ent-city"
+                    className="custom-select no-icon"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                  >
+                    <option value="Brussels">Brussels</option>
+                    <option value="Louvain-la-Neuve">Louvain-la-Neuve</option>
+                    <option value="Leuven">Leuven</option>
+                    <option value="Ghent">Ghent</option>
+                    <option value="Namur">Namur</option>
+                    <option value="Liège">Liège</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="ent-sector">
+                    Secteur
+                  </label>
+                  <select
+                    id="ent-sector"
+                    className="custom-select no-icon"
+                    value={sector}
+                    onChange={(e) => setSector(e.target.value)}
+                  >
+                    {SECTORS.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="ent-contract">
+                    Contrat
+                  </label>
+                  <select
+                    id="ent-contract"
+                    className="custom-select no-icon"
+                    value={contractType}
+                    onChange={(e) => setContractType(e.target.value)}
+                  >
+                    {CONTRACT_TYPES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="form-label" htmlFor="ent-wage">
+                  Salaire brut (€/h — min. légal belge 10,00 €/h)
+                </label>
+                <input
+                  id="ent-wage"
+                  type="number"
+                  min={10}
+                  step={0.5}
+                  required
+                  className="custom-input no-icon"
+                  value={wage}
+                  onChange={(e) => setWage(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className="form-label" htmlFor="ent-desc">
+                  Description de la mission *
+                </label>
+                <textarea
+                  id="ent-desc"
+                  rows={4}
+                  required
+                  minLength={5}
+                  className="custom-input no-icon"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Décrivez la mission, les horaires, le profil recherché..."
+                />
+              </div>
+
+              {error && <div style={{ color: 'var(--accent-red)', fontSize: '0.86rem' }}>{error}</div>}
+
+              <div>
+                <button type="submit" disabled={submitting} className="btn-primary">
+                  {submitting ? 'Enregistrement...' : "➕ Publier l'offre"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      ) : (
+        <div className="tool-box-card">
+          <div className="info-grid" style={{ marginTop: 0 }}>
+            <article className="info-card">
+              <h3>🆓 Découverte</h3>
+              <p>
+                <strong>0 €</strong> — 1 offre active, vérification Dimona automatique.
+              </p>
+            </article>
+            <article className="info-card">
+              <h3>🚀 Pro</h3>
+              <p>
+                <strong>49 € / mois</strong> — Offres illimitées, mise en avant et suivi des candidatures.
+              </p>
+            </article>
+            <article className="info-card">
+              <h3>🏢 Entreprise</h3>
+              <p>
+                <strong>Sur devis</strong> — Intégration API, multi-sites et accompagnement dédié.
+              </p>
+            </article>
+          </div>
+          <div style={{ marginTop: '1.25rem' }}>
+            <button type="button" className="btn-primary" onClick={() => setSubTab('post_job')}>
+              Commencer à publier
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,27 @@
+server:
+  port: ${SERVER_PORT:8092}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: studentgo-jobs-service
+  datasource:
+    url: ${JOBS_DB_URL:jdbc:mariadb://127.0.0.1:3306/studentgo_jobs?createDatabaseIfNotExist=true}
+    username: ${JOBS_DB_USER}
+    password: ${JOBS_DB_PASS:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
+    baseline-on-migrate: true
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost,http://localhost:5173,http://localhost:8080,http://127.0.0.1:5173}
+  auth-service:
+    base-url: ${AUTH_SERVICE_URL:http://127.0.0.1:8091}
