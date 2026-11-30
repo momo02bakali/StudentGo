@@ -40,7 +40,6 @@ flowchart TB
 ```text
 /
 ├── LICENSE                                  # Licence open-source MIT
-├── AGENTS.md                                # Règles d'ingénierie, d'agilité et de sécurité
 ├── .env.example                             # Modèle des variables d'environnement (0 secret commité)
 ├── docker-compose.yml                       # Orchestration des 3 services + MariaDB (volume db_data)
 ├── .github/workflows/release.yml            # CI (JUnit + Vitest + Docker) + Release-Please (3 images)

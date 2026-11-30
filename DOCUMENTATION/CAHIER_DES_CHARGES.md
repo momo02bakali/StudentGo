@@ -44,7 +44,7 @@ En Belgique, le travail étudiant est encadré par le **contingent légal Dimona
 
 ## 4. Plan d'Implémentation Agile (Tranches Verticales)
 
-1. **Itération 1 — Fondations & Gouvernance :** Définition du contrat d'architecture ([`AGENTS.md`](../AGENTS.md)), licence MIT, séparation des schémas SQL et configuration par variables d'environnement (`.env.example`).
+1. **Itération 1 — Fondations & Gouvernance :** Définition du contrat d'architecture, licence MIT, séparation des schémas SQL et configuration par variables d'environnement (`.env.example`).
 2. **Itération 2 — Micro-service `auth-service` (`:8081`) :** Migrations Flyway (`V1__init_auth_schema.sql`), entités JPA (`Student`, `Enterprise`, `Admin`, `AdminSession`), hachage BCrypt, jetons Bearer SHA-256, validation TVA belge et tests JUnit 5.
 3. **Itération 3 — Micro-service `jobs-service` (`:8082`) :** Migrations Flyway (`V1`–`V3`), CRUD offres, moteur anti-fraude, candidatures, alertes, client HTTP inter-services `AuthServiceClient` et tests JUnit 5.
 4. **Itération 4 — Interface `frontend` React + TypeScript :** Portail Étudiant (filtres, Dimona 650h, trajets campus), Portail Entreprise, Console Super Admin dédiée, design responsive (desktop, demi-écran, mobile) et tests Vitest.
