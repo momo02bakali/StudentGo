@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  packages: write
 
 jobs:
   verify:
@@ -61,37 +62,79 @@ jobs:
         with:
           release-type: simple
 
-      - if: steps.rp.outputs.release_created
+      - if: steps.rp.outputs.release_created == 'true'
         uses: actions/checkout@v4
 
-      - if: steps.rp.outputs.release_created
-        name: Build and push 3 versioned Docker images
+      - if: steps.rp.outputs.release_created == 'true'
+        name: Build and push 3 versioned Docker images (GHCR + optional Docker Hub)
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           VERSION="${{ steps.rp.outputs.version }}"
-          WEB_IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/studentgo-web:${VERSION}"
-          AUTH_IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/studentgo-auth:${VERSION}"
-          JOBS_IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/studentgo-jobs:${VERSION}"
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          OCI_SOURCE="https://github.com/${{ github.repository }}"
 
-          echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+          # Always publish all 3 versioned images to GitHub Container Registry (GHCR) via GITHUB_TOKEN
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-          docker build -t "${WEB_IMAGE}" ./frontend
-          docker build -t "${AUTH_IMAGE}" ./services/auth-service
-          docker build -t "${JOBS_IMAGE}" ./services/jobs-service
+          GHCR_WEB="ghcr.io/${OWNER_LOWER}/studentgo-web:${VERSION}"
+          GHCR_AUTH="ghcr.io/${OWNER_LOWER}/studentgo-auth:${VERSION}"
+          GHCR_JOBS="ghcr.io/${OWNER_LOWER}/studentgo-jobs:${VERSION}"
 
-          docker push "${WEB_IMAGE}"
-          docker push "${AUTH_IMAGE}"
-          docker push "${JOBS_IMAGE}"
+          docker build --label "org.opencontainers.image.source=${OCI_SOURCE}" -t "${GHCR_WEB}" ./frontend
+          docker build --label "org.opencontainers.image.source=${OCI_SOURCE}" -t "${GHCR_AUTH}" ./services/auth-service
+          docker build --label "org.opencontainers.image.source=${OCI_SOURCE}" -t "${GHCR_JOBS}" ./services/jobs-service
+
+          docker push "${GHCR_WEB}"
+          docker push "${GHCR_AUTH}"
+          docker push "${GHCR_JOBS}"
+
+          WEB_IMAGE="${GHCR_WEB}"
+          AUTH_IMAGE="${GHCR_AUTH}"
+          JOBS_IMAGE="${GHCR_JOBS}"
+
+          # Also push to Docker Hub when DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets are configured
+          if [ -n "${DOCKERHUB_USERNAME}" ] && [ -n "${DOCKERHUB_TOKEN}" ]; then
+            echo "${DOCKERHUB_TOKEN}" | docker login -u "${DOCKERHUB_USERNAME}" --password-stdin
+            DH_WEB="${DOCKERHUB_USERNAME}/studentgo-web:${VERSION}"
+            DH_AUTH="${DOCKERHUB_USERNAME}/studentgo-auth:${VERSION}"
+            DH_JOBS="${DOCKERHUB_USERNAME}/studentgo-jobs:${VERSION}"
+
+            docker tag "${GHCR_WEB}" "${DH_WEB}"
+            docker tag "${GHCR_AUTH}" "${DH_AUTH}"
+            docker tag "${GHCR_JOBS}" "${DH_JOBS}"
+
+            docker push "${DH_WEB}"
+            docker push "${DH_AUTH}"
+            docker push "${DH_JOBS}"
+
+            WEB_IMAGE="${DH_WEB}"
+            AUTH_IMAGE="${DH_AUTH}"
+            JOBS_IMAGE="${DH_JOBS}"
+          else
+            echo "==> DOCKERHUB secrets not configured; published 3 versioned images to GHCR."
+          fi
 
           echo "WEB_IMAGE=${WEB_IMAGE}" >> "$GITHUB_ENV"
           echo "AUTH_IMAGE=${AUTH_IMAGE}" >> "$GITHUB_ENV"
           echo "JOBS_IMAGE=${JOBS_IMAGE}" >> "$GITHUB_ENV"
 
-      - if: steps.rp.outputs.release_created
-        name: Deploy versioned microservices stack via SSH
+      - if: steps.rp.outputs.release_created == 'true'
+        name: Deploy versioned microservices stack via SSH (when SSH_HOST is set)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
         run: |
-          echo "${{ secrets.SSH_KEY }}" > deploy_key && chmod 600 deploy_key
+          if [ -z "${SSH_HOST}" ] || [ -z "${SSH_USER}" ] || [ -z "${SSH_KEY}" ]; then
+            echo "==> SSH secrets not configured yet; skipping remote server deploy. See PROVIDERS.md."
+            exit 0
+          fi
+          trap 'rm -f deploy_key' EXIT
+          printf '%s\n' "${SSH_KEY}" > deploy_key && chmod 600 deploy_key
           SSH_OPTS="-i deploy_key -o StrictHostKeyChecking=no"
-          scp $SSH_OPTS docker-compose.yml ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/
-          scp -r $SSH_OPTS docker ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/
-          ssh $SSH_OPTS ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
+          scp $SSH_OPTS docker-compose.yml "${SSH_USER}@${SSH_HOST}:~/"
+          scp -r $SSH_OPTS docker "${SSH_USER}@${SSH_HOST}:~/"
+          ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" \
             "WEB_IMAGE=${WEB_IMAGE} AUTH_IMAGE=${AUTH_IMAGE} JOBS_IMAGE=${JOBS_IMAGE} docker compose pull && WEB_IMAGE=${WEB_IMAGE} AUTH_IMAGE=${AUTH_IMAGE} JOBS_IMAGE=${JOBS_IMAGE} docker compose up -d && docker compose ps"
