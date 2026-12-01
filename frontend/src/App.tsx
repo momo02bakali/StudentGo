@@ -11,7 +11,8 @@ import {
   AlertModal,
   AuthModal,
   JobDetailModal,
-  LegalModal
+  LegalModal,
+  StudyDisclaimerModal
 } from './components/Modals';
 import { Navbar } from './components/Navbar';
 import {
@@ -38,6 +39,7 @@ import type {
 
 const SAVED_JOBS_KEY = 'studentgo_saved_jobs';
 const COOKIE_CONSENT_KEY = 'studentgo_cookie_consent';
+const STUDY_DISCLAIMER_KEY = 'studentgo_study_disclaimer_ack';
 
 type ModalState =
   | { kind: 'none' }
@@ -85,6 +87,13 @@ export function App() {
 
   const [modal, setModal] = useState<ModalState>({ kind: 'none' });
   const [showCookieBanner, setShowCookieBanner] = useState(false);
+  const [showStudyDisclaimer, setShowStudyDisclaimer] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(STUDY_DISCLAIMER_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
 
   const t = translations[lang] ?? translations.FR;
 
@@ -111,6 +120,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (showStudyDisclaimer) return undefined;
     try {
       if (!localStorage.getItem(COOKIE_CONSENT_KEY)) {
         const timer = window.setTimeout(() => setShowCookieBanner(true), 600);
@@ -120,7 +130,7 @@ export function App() {
       // ignore storage errors
     }
     return undefined;
-  }, []);
+  }, [showStudyDisclaimer]);
 
   useEffect(() => {
     let cancelled = false;
@@ -451,25 +461,27 @@ export function App() {
                   Contact
                 </a>
               </li>
-              {!isAdmin && (
-                <li>
-                  <a
-                    href="#admin"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setModal({ kind: 'admin_login' });
-                    }}
-                  >
-                    🛡️ Admin
-                  </a>
-                </li>
-              )}
             </ul>
           </div>
         </div>
       </footer>
 
-      {showCookieBanner && (
+      {showStudyDisclaimer && (
+        <StudyDisclaimerModal
+          lang={lang}
+          onChangeLang={setLang}
+          onAccept={() => {
+            try {
+              sessionStorage.setItem(STUDY_DISCLAIMER_KEY, '1');
+            } catch {
+              // ignore storage errors
+            }
+            setShowStudyDisclaimer(false);
+          }}
+        />
+      )}
+
+      {showCookieBanner && !showStudyDisclaimer && (
         <div className="cookie-banner">
           <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '0.85rem' }}>
             🍪 Nous utilisons uniquement des cookies techniques essentiels au fonctionnement du site.
