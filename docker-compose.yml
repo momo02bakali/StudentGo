@@ -6,7 +6,7 @@
 
 services:
   frontend:
-    image: ${WEB_IMAGE:-studentgo-web:3.0.0}
+    image: ${WEB_IMAGE:-ghcr.io/momo02bakali/studentgo-web:1.0.0}
     build:
       context: ./frontend
       dockerfile: Dockerfile
@@ -21,7 +21,7 @@ services:
     restart: unless-stopped
 
   auth-service:
-    image: ${AUTH_IMAGE:-studentgo-auth:3.0.0}
+    image: ${AUTH_IMAGE:-ghcr.io/momo02bakali/studentgo-auth:1.0.0}
     build:
       context: ./services/auth-service
       dockerfile: Dockerfile
@@ -30,7 +30,7 @@ services:
     environment:
       SERVER_PORT: 8091
       AUTH_DB_URL: ${AUTH_DB_URL:-jdbc:mariadb://db:3306/studentgo_auth?createDatabaseIfNotExist=true}
-      AUTH_DB_USER: ${DB_USER}
+      AUTH_DB_USER: ${DB_USER:-studentgo}
       AUTH_DB_PASS: ${DB_PASS}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
       ADMIN_BOOTSTRAP_USERNAME: ${ADMIN_BOOTSTRAP_USERNAME:-}
@@ -41,7 +41,7 @@ services:
     restart: unless-stopped
 
   jobs-service:
-    image: ${JOBS_IMAGE:-studentgo-jobs:3.0.0}
+    image: ${JOBS_IMAGE:-ghcr.io/momo02bakali/studentgo-jobs:1.0.0}
     build:
       context: ./services/jobs-service
       dockerfile: Dockerfile
@@ -50,7 +50,7 @@ services:
     environment:
       SERVER_PORT: 8092
       JOBS_DB_URL: ${JOBS_DB_URL:-jdbc:mariadb://db:3306/studentgo_jobs?createDatabaseIfNotExist=true}
-      JOBS_DB_USER: ${DB_USER}
+      JOBS_DB_USER: ${DB_USER:-studentgo}
       JOBS_DB_PASS: ${DB_PASS}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8091}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
@@ -65,7 +65,7 @@ services:
     image: mariadb:10.11.11
     environment:
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-      MARIADB_USER: ${DB_USER}
+      MARIADB_USER: ${DB_USER:-studentgo}
       MARIADB_PASSWORD: ${DB_PASS}
     volumes:
       - db_data:/var/lib/mysql
