@@ -1,6 +1,9 @@
 # StudentGo.be — Plateforme Belge de Jobs Étudiants (Architecture Micro-Services)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Live Demo](https://img.shields.io/badge/En_Ligne-http%3A%2F%2F16.171.182.89-success)](http://16.171.182.89)
+
+🌐 **Site en ligne (Production AWS EC2 — Docker Compose & GHCR `v1.0.0`) :** **[http://16.171.182.89](http://16.171.182.89)**
 
 **StudentGo.be** est une application web full-stack distribuée dédiée à l'emploi étudiant en Belgique (contingent légal **Dimona 650h**, estimation des trajets campus SNCB/STIB/TEC/De Lijn, portail Entreprise avec vérification TVA/BCE et console Super Admin).
 
