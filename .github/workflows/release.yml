@@ -132,9 +132,9 @@ jobs:
             exit 0
           fi
           trap 'rm -f deploy_key' EXIT
-          printf '%s\n' "${SSH_KEY}" > deploy_key && chmod 600 deploy_key
+          printf '%s\n' "${SSH_KEY}" | tr -d '\r' > deploy_key && chmod 600 deploy_key
           SSH_OPTS="-i deploy_key -o StrictHostKeyChecking=no"
           scp $SSH_OPTS docker-compose.yml "${SSH_USER}@${SSH_HOST}:~/"
           scp -r $SSH_OPTS docker "${SSH_USER}@${SSH_HOST}:~/"
           ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" \
-            "WEB_IMAGE=${WEB_IMAGE} AUTH_IMAGE=${AUTH_IMAGE} JOBS_IMAGE=${JOBS_IMAGE} docker compose pull && WEB_IMAGE=${WEB_IMAGE} AUTH_IMAGE=${AUTH_IMAGE} JOBS_IMAGE=${JOBS_IMAGE} docker compose up -d && docker compose ps"
+            "sed -i 's|^WEB_IMAGE=.*|WEB_IMAGE=${WEB_IMAGE}|; s|^AUTH_IMAGE=.*|AUTH_IMAGE=${AUTH_IMAGE}|; s|^JOBS_IMAGE=.*|JOBS_IMAGE=${JOBS_IMAGE}|' ~/.env 2>/dev/null || true; WEB_IMAGE=${WEB_IMAGE} AUTH_IMAGE=${AUTH_IMAGE} JOBS_IMAGE=${JOBS_IMAGE} docker compose pull && WEB_IMAGE=${WEB_IMAGE} AUTH_IMAGE=${AUTH_IMAGE} JOBS_IMAGE=${JOBS_IMAGE} docker compose up -d && docker compose ps"
