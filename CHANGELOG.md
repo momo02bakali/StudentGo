@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/momo02bakali/StudentGo/compare/v1.0.0...v1.1.0) (2026-12-01)
+
+
+### Features
+
+* add academic study disclaimer gate and remove footer admin link ([4d0aebd](https://github.com/momo02bakali/StudentGo/commit/4d0aebd1a52c99bd548905d8f45358c2c0401662))
+
 ## 1.0.0 (2026-11-30)
 
 
