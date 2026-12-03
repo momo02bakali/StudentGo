@@ -20,7 +20,7 @@
 ### 📅 Jeudi 24 Septembre 2026 (Séance du Jeudi — 4h)
 - **Objectif :** Initialisation du projet, choix techniques et maquettage de l'interface.
 - **Travaux réalisés :**
-  - Prise de connaissance de la grille d'évaluation officielle (`GRILLE EVALUATION 2026.pdf`).
+  - Prise de connaissance de la grille d'évaluation officielle du cours.
   - Initialisation du dépôt de code, configuration du linter (`.oxlintrc.json`) et de `.gitignore`.
   - Création de la structure de base, des icônes et du premier schéma de données SQL.
   - Validation des choix techniques pour répondre aux critères d'architecture **Multi-Tiers** et **Micro-services**.
@@ -71,7 +71,7 @@
 ### 📅 Jeudi 15 Octobre 2026 (Séance du Jeudi — 4h)
 - **Objectif :** Rédaction du Dossier Technique et création de la barre Super Admin.
 - **Travaux réalisés :**
-  - Rédaction complète du **Dossier Technique** (`DOCUMENTATION/TECHNICAL_DOSSIER.md`), des schémas d'architecture FR/EN (`SCHEMA_ARCHITECTURE_FR.md`) et du guide de défense orale (`DEFENSE.md`).
+  - Rédaction complète du **Dossier Technique** (`DOCUMENTATION/TECHNICAL_DOSSIER.md`) et des schémas d'architecture.
   - Développement de la barre de commande **Super Admin** permettant le passage en mode édition directe sur les annonces.
 
 ---
@@ -156,7 +156,15 @@
 **Objectifs :** Aligner intégralement la plateforme sur les consignes d'architecture distribuée : deux micro-services applicatifs indépendants avec framework (**Java 21 / Spring Boot 3.4**), migrations SQL automatisées (**Flyway**), interface réactive typée (**React 19 + TypeScript strict**), 3 images Docker versionnées et analyse de sécurité OWASP Top 10.
 
 **Réalisations :**
-- Création du micro-service **`services/auth-service` (`:8081`)** : Spring Data JPA, migrations Flyway (`studentgo_auth`), hachage **BCrypt**, jetons Bearer 256 bits hachés **SHA-256**, validation TVA belge à 10 chiffres, profils étudiants/entreprises et point de terminaison inter-services `GET /api/auth/admin/verify` (7 tests JUnit 5).
-- Création du micro-service **`services/jobs-service` (`:8082`)** : Spring Data JPA, migrations Flyway (`V1`–`V3` sur `studentgo_jobs`), moteur anti-fraude côté serveur, candidatures, alertes et client HTTP `AuthServiceClient` vérifiant les jetons admin auprès de `auth-service` (14 tests JUnit 5).
+- Création du micro-service **`services/auth-service` (`:8091`)** : Spring Data JPA, migrations Flyway (`studentgo_auth`), hachage **BCrypt**, jetons Bearer 256 bits hachés **SHA-256**, validation TVA belge à 10 chiffres, profils étudiants/entreprises et point de terminaison inter-services `GET /api/auth/admin/verify` (7 tests JUnit 5).
+- Création du micro-service **`services/jobs-service` (`:8092`)** : Spring Data JPA, migrations Flyway (`V1`–`V3` sur `studentgo_jobs`), moteur anti-fraude côté serveur, candidatures, alertes et client HTTP `AuthServiceClient` vérifiant les jetons admin auprès de `auth-service` (14 tests JUnit 5).
 - Refonte de l'interface en **`frontend/` (React 19 + TypeScript strict + Vite 6 + Vitest)** : portails Étudiant, Entreprise et Super Admin dédié (4 KPI + 4 onglets temps réel), responsive complet (desktop, demi-écran, mobile).
 - Conteneurisation multi-étapes non-root des **3 images Docker versionnées** (`studentgo-web`, `studentgo-auth`, `studentgo-jobs`), orchestration `docker-compose.yml` avec volume persistant `db_data`, workflow GitHub Actions + `release-please`, licence **MIT**, [`CAHIER_DES_CHARGES.md`](./CAHIER_DES_CHARGES.md) et [`SECURITY_ANALYSIS.md`](./SECURITY_ANALYSIS.md).
+
+---
+
+## 🗓️ Semaine 10 — Publication GHCR, Déploiement Cloud AWS EC2 & Release `v1.1.0`
+
+- Publication automatisée des **3 images Docker versionnées** (`v1.0.0` puis `v1.1.0`) sur **GitHub Container Registry (GHCR)** via `release-please`.
+- Mise en production en ligne sur **AWS EC2 (`eu-north-1`)** avec `docker-compose.yml` (4 conteneurs sains : `frontend`, `auth-service`, `jobs-service` et `mariadb` sur volume persistant `db_data`) et déploiement continu par clés SSH via GitHub Actions Secrets.
+- Ajout d'un écran d'avertissement pédagogique trilingue (`FR` / `NL` / `EN`) avant l'accès au site de démonstration (`v1.1.0`).
