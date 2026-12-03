@@ -61,8 +61,7 @@ flowchart TB
     ├── TECHNICAL_DOSSIER.md                 # Ce dossier d'architecture
     ├── SECURITY_ANALYSIS.md                 # Analyse OWASP Top 10 & RGPD
     ├── API_CONTRACT.md                      # Contrats HTTP/JSON des 2 micro-services
-    ├── EVALUATION_MAPPING.md                # Correspondance exacte avec la grille d'évaluation 2026
-    └── DEFENSE.md                           # Scénario de démonstration orale
+    └── JOURNAL_DE_BORD.md                   # Journal de bord des itérations agiles
 ```
 
 ---

@@ -78,6 +78,5 @@ cd frontend && npm run typecheck && npm test && npm run build
 - **[Dossier Technique d'Architecture](./DOCUMENTATION/TECHNICAL_DOSSIER.md)**
 - **[Analyse de Sécurité (OWASP Top 10 & RGPD)](./DOCUMENTATION/SECURITY_ANALYSIS.md)**
 - **[Contrats d'API REST Inter-Services](./DOCUMENTATION/API_CONTRACT.md)**
-- **[Correspondance Grille d'Évaluation 2026](./DOCUMENTATION/EVALUATION_MAPPING.md)**
-- **[Guide de Déploiement Cloud & CI/CD (AWS EC2 / Docker Hub)](./PROVIDERS.md)**
-- **[Guide de Défense Orale](./DOCUMENTATION/DEFENSE.md)**
+- **[Journal de Bord du Projet](./DOCUMENTATION/JOURNAL_DE_BORD.md)**
+- **[Guide de Déploiement Cloud & CI/CD](./PROVIDERS.md)**
