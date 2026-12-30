@@ -1,15 +1,12 @@
-import { useRef } from 'react';
-import type { ActiveTab, JobOffer, SortOption } from '../types';
-import { SECTORS, filterAndSortJobs } from '../utils/domain';
-
-const POPULAR_CITIES: ReadonlyArray<{ label: string; value: string }> = [
-  { label: 'Bruxelles', value: 'Brussels' },
-  { label: 'Louvain-la-Neuve', value: 'Louvain-la-Neuve' },
-  { label: 'Leuven', value: 'Leuven' },
-  { label: 'Gent', value: 'Ghent' },
-  { label: 'Namur', value: 'Namur' },
-  { label: 'Liège', value: 'Liège' }
-];
+import { useEffect, useRef, useState } from 'react';
+import type { ActiveTab, JobLanguage, JobOffer, SortOption } from '../types';
+import {
+  BELGIAN_UNIVERSITY_CITIES,
+  JOB_LANGUAGES,
+  SECTORS,
+  filterAndSortJobs,
+  getJobLanguages
+} from '../utils/domain';
 
 interface JobsViewProps {
   t: Record<string, string>;
@@ -17,15 +14,15 @@ interface JobsViewProps {
   activeTab: ActiveTab;
   savedJobIds: string[];
   searchTerm: string;
-  selectedCity: string;
+  selectedCities: string[];
   selectedSector: string;
-  bilingualOnly: boolean;
+  selectedLanguages: JobLanguage[];
   sortBy: SortOption;
   showLiveAdmin: boolean;
   onSearchChange: (val: string) => void;
-  onCityChange: (val: string) => void;
+  onCitiesChange: (cities: string[]) => void;
   onSectorChange: (val: string) => void;
-  onBilingualChange: (val: boolean) => void;
+  onLanguagesChange: (langs: JobLanguage[]) => void;
   onSortChange: (val: SortOption) => void;
   onToggleSave: (jobId: string) => void;
   onOpenJob: (job: JobOffer) => void;
@@ -39,15 +36,15 @@ export function JobsView({
   activeTab,
   savedJobIds,
   searchTerm,
-  selectedCity,
+  selectedCities,
   selectedSector,
-  bilingualOnly,
+  selectedLanguages,
   sortBy,
   showLiveAdmin,
   onSearchChange,
-  onCityChange,
+  onCitiesChange,
   onSectorChange,
-  onBilingualChange,
+  onLanguagesChange,
   onSortChange,
   onToggleSave,
   onOpenJob,
@@ -56,15 +53,76 @@ export function JobsView({
 }: JobsViewProps) {
   const feedRef = useRef<HTMLDivElement | null>(null);
 
+  // Local draft selections in the sidebar so users can pick multiple languages/cities and click "Apply".
+  const [draftLanguages, setDraftLanguages] = useState<JobLanguage[]>(selectedLanguages);
+  const [draftCities, setDraftCities] = useState<string[]>(selectedCities);
+
+  useEffect(() => {
+    setDraftLanguages(selectedLanguages);
+  }, [selectedLanguages]);
+
+  useEffect(() => {
+    setDraftCities(selectedCities);
+  }, [selectedCities]);
+
+  const toggleDraftLanguage = (lang: JobLanguage) => {
+    setDraftLanguages((prev) =>
+      prev.includes(lang) ? prev.filter((item) => item !== lang) : [...prev, lang]
+    );
+  };
+
+  const toggleDraftCity = (cityValue: string) => {
+    setDraftCities((prev) =>
+      prev.includes(cityValue) ? prev.filter((item) => item !== cityValue) : [...prev, cityValue]
+    );
+  };
+
+  // Hero city pills toggle one or multiple Belgian university cities immediately.
+  const toggleHeroCity = (cityValue: string) => {
+    const next = selectedCities.includes(cityValue)
+      ? selectedCities.filter((item) => item !== cityValue)
+      : [...selectedCities, cityValue];
+    onCitiesChange(next);
+  };
+
+  const handleApplySidebarFilters = () => {
+    onLanguagesChange(draftLanguages);
+    onCitiesChange(draftCities);
+  };
+
+  const handleResetFilters = () => {
+    setDraftLanguages([]);
+    setDraftCities([]);
+    onLanguagesChange([]);
+    onCitiesChange([]);
+    onSearchChange('');
+    onSectorChange('');
+    onSortChange('newest');
+  };
+
+  const hasPendingChanges =
+    draftLanguages.slice().sort().join(',') !== selectedLanguages.slice().sort().join(',') ||
+    draftCities.slice().sort().join(',') !== selectedCities.slice().sort().join(',');
+
+  const hasAnyActiveFilter =
+    selectedLanguages.length > 0 ||
+    selectedCities.length > 0 ||
+    searchTerm.trim() !== '' ||
+    selectedSector !== '' ||
+    sortBy !== 'newest';
+
   const filteredJobs = filterAndSortJobs(jobs, {
     activeTab,
     savedJobIds,
     searchTerm,
-    selectedCity,
+    selectedCities,
     selectedSector,
-    bilingualOnly,
+    selectedLanguages,
     sortBy
   });
+
+  const heroCitySelectValue =
+    selectedCities.length === 0 ? '' : selectedCities.length === 1 ? selectedCities[0] : '__multi__';
 
   return (
     <section>
@@ -80,6 +138,7 @@ export function JobsView({
             className="search-box-card"
             onSubmit={(e) => {
               e.preventDefault();
+              handleApplySidebarFilters();
               feedRef.current?.scrollIntoView({ behavior: 'smooth' });
             }}
           >
@@ -98,11 +157,23 @@ export function JobsView({
                 <span className="input-icon">📍</span>
                 <select
                   className="custom-select"
-                  value={selectedCity}
-                  onChange={(e) => onCityChange(e.target.value)}
+                  value={heroCitySelectValue}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === '') {
+                      onCitiesChange([]);
+                    } else if (val !== '__multi__') {
+                      onCitiesChange([val]);
+                    }
+                  }}
                 >
                   <option value="">{t.allCities}</option>
-                  {POPULAR_CITIES.map((c) => (
+                  {selectedCities.length > 1 && (
+                    <option value="__multi__">
+                      {selectedCities.length} {t.citiesSelected || 'villes sélectionnées'}
+                    </option>
+                  )}
+                  {BELGIAN_UNIVERSITY_CITIES.map((c) => (
                     <option key={c.value} value={c.value}>
                       {c.label}
                     </option>
@@ -132,12 +203,12 @@ export function JobsView({
 
           <div className="city-pills">
             <span className="pills-label">{t.popularCities}</span>
-            {POPULAR_CITIES.map((c) => (
+            {BELGIAN_UNIVERSITY_CITIES.map((c) => (
               <button
                 key={c.value}
                 type="button"
-                className={`pill-btn ${selectedCity === c.value ? 'active' : ''}`}
-                onClick={() => onCityChange(selectedCity === c.value ? '' : c.value)}
+                className={`pill-btn ${selectedCities.includes(c.value) ? 'active' : ''}`}
+                onClick={() => toggleHeroCity(c.value)}
               >
                 {c.label}
               </button>
@@ -150,17 +221,86 @@ export function JobsView({
         <aside>
           <div className="sidebar-card">
             <div className="filter-group">
-              <div className="filter-title">⚙️ {t.filterTitle}</div>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  className="checkbox-input"
-                  checked={bilingualOnly}
-                  onChange={(e) => onBilingualChange(e.target.checked)}
-                />
-                <span>{t.bilingualOnly}</span>
-              </label>
+              <div className="filter-title">
+                🗣️ {t.spokenLanguages || 'Langues parlées'}
+                {draftLanguages.length > 0 && (
+                  <span className="filter-count-badge">{draftLanguages.length}</span>
+                )}
+              </div>
+              <div className="filter-chips-grid" role="group" aria-label={t.spokenLanguages || 'Langues parlées'}>
+                {JOB_LANGUAGES.map((lang) => {
+                  const active = draftLanguages.includes(lang);
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => toggleDraftLanguage(lang)}
+                      className={`filter-chip ${active ? 'active' : ''}`}
+                      aria-pressed={active}
+                    >
+                      {active ? '✓ ' : ''}
+                      {lang}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="filter-hint">
+                {t.spokenLanguagesHint ||
+                  'Choisissez vos langues (ex. FR seul ou FR + EN) puis appliquez.'}
+              </p>
             </div>
+
+            <div className="filter-group">
+              <div className="filter-title">
+                🎓 {t.universityCities || 'Villes universitaires (1 ou +)'}
+                {draftCities.length > 0 && (
+                  <span className="filter-count-badge">{draftCities.length}</span>
+                )}
+              </div>
+              <div
+                className="filter-chips-grid"
+                role="group"
+                aria-label={t.universityCities || 'Villes universitaires'}
+              >
+                {BELGIAN_UNIVERSITY_CITIES.map((c) => {
+                  const active = draftCities.includes(c.value);
+                  return (
+                    <button
+                      key={c.value}
+                      type="button"
+                      onClick={() => toggleDraftCity(c.value)}
+                      className={`filter-chip ${active ? 'active' : ''}`}
+                      aria-pressed={active}
+                    >
+                      {active ? '✓ ' : ''}
+                      {c.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="filter-group">
+              <div className="filter-actions-row">
+                <button
+                  type="button"
+                  onClick={handleApplySidebarFilters}
+                  className={`btn-primary filter-apply-btn ${hasPendingChanges ? 'pending' : ''}`}
+                >
+                  ✓ {t.applyFilters || 'Appliquer les filtres'}
+                </button>
+                {(hasAnyActiveFilter || draftLanguages.length > 0 || draftCities.length > 0) && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="btn-secondary filter-reset-btn"
+                  >
+                    ↺ {t.resetFilters || 'Réinitialiser'}
+                  </button>
+                )}
+              </div>
+            </div>
+
             <div className="filter-group">
               <div className="filter-title">🛡️ {t.dimonaCompliant}</div>
               <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{t.dimonaNotice}</p>
@@ -193,7 +333,9 @@ export function JobsView({
                 onChange={(e) => onSortChange(e.target.value as SortOption)}
               >
                 <option value="newest">{t.newest}</option>
-                <option value="pay">{t.highestPay}</option>
+                <option value="oldest">{t.oldest || 'Plus anciens'}</option>
+                <option value="pay_desc">{t.highestPay}</option>
+                <option value="pay_asc">{t.lowestPay || 'Salaire le moins élevé (€/h)'}</option>
               </select>
             </div>
           </div>
@@ -203,6 +345,16 @@ export function JobsView({
               <div style={{ fontSize: '2rem' }}>🔍</div>
               <h3>{t.noJobsFoundTitle}</h3>
               <p>{t.noJobsFoundDesc}</p>
+              {hasAnyActiveFilter && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="btn-secondary"
+                  style={{ marginTop: '1rem' }}
+                >
+                  ↺ {t.resetFilters || 'Réinitialiser'}
+                </button>
+              )}
             </div>
           ) : (
             <div className="jobs-list">
@@ -215,6 +367,7 @@ export function JobsView({
                   .join('')
                   .toUpperCase();
                 const isSaved = savedJobIds.includes(job.id);
+                const jobLangs = getJobLanguages(job);
 
                 return (
                   <article key={job.id} className="job-card">
@@ -263,7 +416,7 @@ export function JobsView({
 
                     <div className="job-tags-row">
                       <span className="badge badge-dimona">✓ {job.contractType || 'Dimona 650h'}</span>
-                      {job.bilingual && <span className="badge badge-lang">FR/NL</span>}
+                      <span className="badge badge-lang">🗣️ {jobLangs.join(' / ')}</span>
                     </div>
 
                     <div className="job-card-footer">

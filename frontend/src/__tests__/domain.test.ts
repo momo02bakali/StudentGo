@@ -15,9 +15,11 @@ describe('StudentGo Frontend Domain Logic', () => {
   it('normalizes Belgian bilingual city names', () => {
     expect(normalizeCityKey('Bruxelles (Ixelles)')).toBe('brussels');
     expect(normalizeCityKey('Brussels Center')).toBe('brussels');
+    expect(normalizeCityKey('Anvers / Antwerpen')).toBe('antwerp');
     expect(normalizeCityKey('Gent-Zeehaven')).toBe('ghent');
     expect(normalizeCityKey('Louvain-la-Neuve')).toBe('louvain');
     expect(normalizeCityKey('Liège')).toBe('liege');
+    expect(normalizeCityKey('Mons')).toBe('mons');
   });
 
   it('computes Dimona 650h quota and ONSS savings accurately', () => {
@@ -46,7 +48,7 @@ describe('StudentGo Frontend Domain Logic', () => {
     expect(detectScamKeywords('Fast Money', 'Avance de frais via Telegram').isScam).toBe(true);
   });
 
-  it('filters and sorts approved jobs accurately', () => {
+  it('filters by spoken languages, multi-select cities, and sorts all 4 ways', () => {
     const sample: JobOffer[] = [
       {
         id: '1',
@@ -64,7 +66,8 @@ describe('StudentGo Frontend Domain Logic', () => {
         source: 'Direct',
         verified: true,
         scamScore: 0,
-        status: 'approved'
+        status: 'approved',
+        createdAt: '2026-12-03T10:00:00'
       },
       {
         id: '2',
@@ -76,16 +79,36 @@ describe('StudentGo Frontend Domain Logic', () => {
         wage: 16.5,
         commuteMinutes: 6,
         bilingual: false,
-        languages: ['FR'],
+        languages: ['FR', 'EN'],
         description: 'Web dev',
         requirements: [],
         source: 'Direct',
         verified: true,
         scamScore: 0,
-        status: 'approved'
+        status: 'approved',
+        createdAt: '2026-12-02T10:00:00'
       },
       {
         id: '3',
+        title: 'Hôte Accueil',
+        employer: 'Namur Expo',
+        city: 'Namur',
+        sector: 'Event',
+        contractType: 'Dimona 650h',
+        wage: 12.5,
+        commuteMinutes: 10,
+        bilingual: false,
+        languages: ['FR'],
+        description: 'Accueil salon',
+        requirements: [],
+        source: 'Direct',
+        verified: true,
+        scamScore: 0,
+        status: 'approved',
+        createdAt: '2026-12-01T10:00:00'
+      },
+      {
+        id: '4',
         title: 'Hidden Pending',
         employer: 'Corp',
         city: 'Brussels',
@@ -104,26 +127,75 @@ describe('StudentGo Frontend Domain Logic', () => {
       }
     ];
 
-    const byPay = filterAndSortJobs(sample, {
+    // Sort: highest paid vs lowest paid
+    const byPayDesc = filterAndSortJobs(sample, {
       activeTab: 'jobs',
       savedJobIds: [],
       searchTerm: '',
-      selectedCity: '',
+      selectedCities: [],
       selectedSector: '',
-      bilingualOnly: false,
-      sortBy: 'pay'
+      selectedLanguages: [],
+      sortBy: 'pay_desc'
     });
-    expect(byPay.map((j) => j.id)).toEqual(['2', '1']);
+    expect(byPayDesc.map((j) => j.id)).toEqual(['2', '1', '3']);
 
-    const brusselsBilingual = filterAndSortJobs(sample, {
+    const byPayAsc = filterAndSortJobs(sample, {
       activeTab: 'jobs',
       savedJobIds: [],
       searchTerm: '',
-      selectedCity: 'Brussels',
+      selectedCities: [],
       selectedSector: '',
-      bilingualOnly: true,
+      selectedLanguages: [],
+      sortBy: 'pay_asc'
+    });
+    expect(byPayAsc.map((j) => j.id)).toEqual(['3', '1', '2']);
+
+    // Sort: newest vs oldest
+    const byOldest = filterAndSortJobs(sample, {
+      activeTab: 'jobs',
+      savedJobIds: [],
+      searchTerm: '',
+      selectedCities: [],
+      selectedSector: '',
+      selectedLanguages: [],
+      sortBy: 'oldest'
+    });
+    expect(byOldest.map((j) => j.id)).toEqual(['3', '2', '1']);
+
+    // Language filter: French-only speaker sees only FR-only jobs
+    const frOnly = filterAndSortJobs(sample, {
+      activeTab: 'jobs',
+      savedJobIds: [],
+      searchTerm: '',
+      selectedCities: [],
+      selectedSector: '',
+      selectedLanguages: ['FR'],
       sortBy: 'newest'
     });
-    expect(brusselsBilingual.map((j) => j.id)).toEqual(['1']);
+    expect(frOnly.map((j) => j.id)).toEqual(['3']);
+
+    // Language filter: FR + EN speaker sees FR-only and FR+EN jobs (excludes FR+NL)
+    const frEn = filterAndSortJobs(sample, {
+      activeTab: 'jobs',
+      savedJobIds: [],
+      searchTerm: '',
+      selectedCities: [],
+      selectedSector: '',
+      selectedLanguages: ['FR', 'EN'],
+      sortBy: 'newest'
+    });
+    expect(frEn.map((j) => j.id)).toEqual(['2', '3']);
+
+    // Multi-city filter: Brussels + Namur
+    const multiCity = filterAndSortJobs(sample, {
+      activeTab: 'jobs',
+      savedJobIds: [],
+      searchTerm: '',
+      selectedCities: ['Brussels', 'Namur'],
+      selectedSector: '',
+      selectedLanguages: [],
+      sortBy: 'newest'
+    });
+    expect(multiCity.map((j) => j.id)).toEqual(['1', '3']);
   });
 });

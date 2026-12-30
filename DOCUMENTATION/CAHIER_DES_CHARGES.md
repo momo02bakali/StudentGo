@@ -21,7 +21,7 @@ En Belgique, le travail étudiant est encadré par le **contingent légal Dimona
 
 | ID | Acteur | User Story | Critère d'acceptation |
 | :--- | :--- | :--- | :--- |
-| `US-01` | Étudiant | Rechercher et filtrer les jobs approuvés par mot-clé, ville, secteur et bilinguisme FR/NL. | Seules les offres `status = 'approved'` sont visibles publiquement ; tri par date ou salaire. |
+| `US-01` | Étudiant | Rechercher et filtrer les jobs approuvés par mot-clé, villes universitaires (simple ou multi-sélection), secteur et langues parlées (`FR` / `NL` / `EN`). | Seules les offres `status = 'approved'` sont visibles publiquement ; tri par date (plus récentes / plus anciennes) et par salaire (croissant / décroissant). |
 | `US-02` | Étudiant | Calculer mon solde d'heures Dimona 650h et mon économie ONSS estimée. | Alerte visuelle automatique au-delà de 650h ; calcul instantané de l'économie (13,07 % vs 2,71 %). |
 | `US-03` | Étudiant | Postuler à une offre existante et créer une alerte e-mail. | Vérification serveur de l'existence de l'offre (`404` sinon) et validation stricte de l'e-mail (`400` sinon). |
 | `US-04` | Étudiant / Entreprise | Créer un compte et m'authentifier dans un espace isolé. | Tables SQL séparées (`students` vs `enterprises`), mots de passe hachés BCrypt, validation TVA belge à 10 chiffres. |

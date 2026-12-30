@@ -707,6 +707,69 @@ textarea.custom-input {
   cursor: pointer;
 }
 
+.filter-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filter-chip {
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  padding: 0.35rem 0.7rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.filter-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.filter-hint {
+  margin-top: 0.55rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-subtle);
+}
+
+.filter-count-badge {
+  margin-left: auto;
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  border-radius: 9999px;
+}
+
+.filter-actions-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.filter-apply-btn,
+.filter-reset-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.filter-apply-btn.pending {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+}
+
 /* ==========================================================================
    JOB FEED & CARDS
    ========================================================================== */

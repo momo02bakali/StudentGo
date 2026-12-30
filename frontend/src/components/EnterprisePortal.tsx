@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { EnterpriseSubTab, JobOffer, JobWritePayload } from '../types';
-import { CONTRACT_TYPES, SECTORS } from '../utils/domain';
+import type { EnterpriseSubTab, JobLanguage, JobOffer, JobWritePayload } from '../types';
+import { BELGIAN_UNIVERSITY_CITIES, CONTRACT_TYPES, JOB_LANGUAGES, SECTORS } from '../utils/domain';
 
 interface EnterprisePortalProps {
   t: Record<string, string>;
@@ -16,6 +16,7 @@ export function EnterprisePortal({ t, activeApprovedCount, onSubmitJob }: Enterp
   const [sector, setSector] = useState('Horeca');
   const [contractType, setContractType] = useState('Dimona 650h');
   const [wage, setWage] = useState('14.5');
+  const [languages, setLanguages] = useState<JobLanguage[]>(['FR']);
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +27,7 @@ export function EnterprisePortal({ t, activeApprovedCount, onSubmitJob }: Enterp
     setError(null);
     setSubmitting(true);
     try {
+      const chosenLangs: JobLanguage[] = languages.length > 0 ? languages : ['FR'];
       await onSubmitJob({
         title: title.trim(),
         employer: employer.trim() || 'Votre Entreprise',
@@ -33,8 +35,10 @@ export function EnterprisePortal({ t, activeApprovedCount, onSubmitJob }: Enterp
         sector,
         contractType,
         wage: Number(wage) || 14.5,
+        bilingual: chosenLangs.includes('FR') && chosenLangs.includes('NL'),
+        languages: chosenLangs,
         description: description.trim(),
-        requirements: ['Langue FR/NL', 'Contingent Dimona 650h disponible']
+        requirements: [`Langues : ${chosenLangs.join(' / ')}`, 'Contingent Dimona 650h disponible']
       });
       setTitle('');
       setEmployer('');
@@ -147,12 +151,11 @@ export function EnterprisePortal({ t, activeApprovedCount, onSubmitJob }: Enterp
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                   >
-                    <option value="Brussels">Brussels</option>
-                    <option value="Louvain-la-Neuve">Louvain-la-Neuve</option>
-                    <option value="Leuven">Leuven</option>
-                    <option value="Ghent">Ghent</option>
-                    <option value="Namur">Namur</option>
-                    <option value="Liège">Liège</option>
+                    {BELGIAN_UNIVERSITY_CITIES.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div>
@@ -191,20 +194,49 @@ export function EnterprisePortal({ t, activeApprovedCount, onSubmitJob }: Enterp
                 </div>
               </div>
 
-              <div>
-                <label className="form-label" htmlFor="ent-wage">
-                  Salaire brut (€/h — min. légal belge 10,00 €/h)
-                </label>
-                <input
-                  id="ent-wage"
-                  type="number"
-                  min={10}
-                  step={0.5}
-                  required
-                  className="custom-input no-icon"
-                  value={wage}
-                  onChange={(e) => setWage(e.target.value)}
-                />
+              <div className="form-row-2">
+                <div>
+                  <label className="form-label" htmlFor="ent-wage">
+                    Salaire brut (€/h — min. légal belge 10,00 €/h)
+                  </label>
+                  <input
+                    id="ent-wage"
+                    type="number"
+                    min={10}
+                    step={0.5}
+                    required
+                    className="custom-input no-icon"
+                    value={wage}
+                    onChange={(e) => setWage(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <span className="form-label">Langues requises (FR / NL / EN)</span>
+                  <div className="filter-chips-grid" style={{ marginTop: '0.35rem' }}>
+                    {JOB_LANGUAGES.map((lang) => {
+                      const active = languages.includes(lang);
+                      return (
+                        <button
+                          key={lang}
+                          type="button"
+                          className={`filter-chip ${active ? 'active' : ''}`}
+                          onClick={() =>
+                            setLanguages((prev) =>
+                              prev.includes(lang)
+                                ? prev.length > 1
+                                  ? prev.filter((l) => l !== lang)
+                                  : prev
+                                : [...prev, lang]
+                            )
+                          }
+                        >
+                          {active ? '✓ ' : ''}
+                          {lang}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
               <div>

@@ -27,6 +27,7 @@ import type {
   ActiveTab,
   ApplicationAdminRecord,
   EnterpriseAdminProfile,
+  JobLanguage,
   JobOffer,
   JobWritePayload,
   Language,
@@ -83,9 +84,9 @@ export function App() {
   const [applications, setApplications] = useState<ApplicationAdminRecord[]>([]);
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCity, setSelectedCity] = useState('');
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
   const [selectedSector, setSelectedSector] = useState('');
-  const [bilingualOnly, setBilingualOnly] = useState(false);
+  const [selectedLanguages, setSelectedLanguages] = useState<JobLanguage[]>([]);
   const [sortBy, setSortBy] = useState<SortOption>('newest');
 
   const [modal, setModal] = useState<ModalState>({ kind: 'none' });
@@ -372,15 +373,15 @@ export function App() {
             activeTab={activeTab}
             savedJobIds={savedJobIds}
             searchTerm={searchTerm}
-            selectedCity={selectedCity}
+            selectedCities={selectedCities}
             selectedSector={selectedSector}
-            bilingualOnly={bilingualOnly}
+            selectedLanguages={selectedLanguages}
             sortBy={sortBy}
             showLiveAdmin={isAdmin && isLiveEditActive}
             onSearchChange={setSearchTerm}
-            onCityChange={setSelectedCity}
+            onCitiesChange={setSelectedCities}
             onSectorChange={setSelectedSector}
-            onBilingualChange={setBilingualOnly}
+            onLanguagesChange={setSelectedLanguages}
             onSortChange={setSortBy}
             onToggleSave={handleToggleSave}
             onOpenJob={(job) => setModal({ kind: 'job_detail', job })}
@@ -517,7 +518,7 @@ export function App() {
       {modal.kind === 'alert' && (
         <AlertModal
           t={t}
-          selectedCity={selectedCity}
+          selectedCity={selectedCities.join(', ')}
           selectedSector={selectedSector}
           onClose={() => setModal({ kind: 'none' })}
         />

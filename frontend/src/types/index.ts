@@ -1,10 +1,11 @@
 export type Language = 'FR' | 'NL' | 'EN';
+export type JobLanguage = 'FR' | 'NL' | 'EN';
 export type PortalMode = 'student' | 'enterprise';
 export type ActiveTab = 'jobs' | 'saved' | 'dimona' | 'about' | 'contact' | 'admin';
 export type AdminSubTab = 'moderation' | 'enterprises' | 'students' | 'applications';
 export type AdminStatusFilter = 'all' | 'pending' | 'approved';
 export type EnterpriseSubTab = 'post_job' | 'pricing';
-export type SortOption = 'newest' | 'pay';
+export type SortOption = 'newest' | 'oldest' | 'pay_desc' | 'pay_asc';
 export type AccountType = 'student' | 'enterprise';
 
 export interface JobOffer {
@@ -98,9 +99,9 @@ export interface JobFilterOptions {
   activeTab: ActiveTab;
   savedJobIds: string[];
   searchTerm: string;
-  selectedCity: string;
+  selectedCities: string[];
   selectedSector: string;
-  bilingualOnly: boolean;
+  selectedLanguages: JobLanguage[];
   sortBy: SortOption;
 }
 
