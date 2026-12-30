@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import type { JobOffer } from '../types';
-import { CAMPUSES, calculateDimonaQuota, normalizeCityKey } from '../utils/domain';
+import { calculateDimonaQuota } from '../utils/domain';
 
 export function DimonaCalculatorView({ t }: { t: Record<string, string> }) {
   const [hours, setHours] = useState<string>('120');
@@ -86,94 +85,6 @@ export function DimonaCalculatorView({ t }: { t: Record<string, string> }) {
   );
 }
 
-export function CommuteEstimatorView({
-  t,
-  jobs
-}: {
-  t: Record<string, string>;
-  jobs: JobOffer[];
-}) {
-  const [selectedCampus, setSelectedCampus] = useState<string>(CAMPUSES[0].name);
-  const current = CAMPUSES.find((c) => c.name === selectedCampus) ?? CAMPUSES[0];
-  const approved = jobs.filter((j) => j.status === 'approved');
-
-  return (
-    <section className="container tool-page">
-      <div className="tool-box-card">
-        <div className="tool-head">
-          <div className="tool-icon cyan">🚆</div>
-          <div>
-            <h2>{t.navCommute}</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>{t.commuteSub}</p>
-          </div>
-        </div>
-
-        <div style={{ maxWidth: '420px', marginBottom: '1.5rem' }}>
-          <label className="form-label" htmlFor="campus-select">
-            {t.yourCampus}
-          </label>
-          <select
-            id="campus-select"
-            className="custom-select no-icon"
-            value={selectedCampus}
-            onChange={(e) => setSelectedCampus(e.target.value)}
-          >
-            {CAMPUSES.map((c) => (
-              <option key={c.name} value={c.name}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '1rem' }}>
-          <span>{t.jobsFromCampus} </span>
-          <span style={{ color: 'var(--primary)' }}>{selectedCampus}</span>
-        </h3>
-
-        <div className="commute-grid">
-          {approved.map((job) => {
-            const isLocal = normalizeCityKey(job.city) === current.key;
-            const estMinutes = isLocal ? job.commuteMinutes : job.commuteMinutes + 25;
-            return (
-              <div key={job.id} className="commute-card">
-                <div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      marginBottom: '0.4rem',
-                      gap: '0.75rem'
-                    }}
-                  >
-                    <h4 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-main)' }}>
-                      {job.title}
-                    </h4>
-                    <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--accent-emerald)' }}>
-                      €{Number(job.wage).toFixed(2)}
-                      {t.perHour || '/h'}
-                    </span>
-                  </div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                    {job.employer} ({job.city})
-                  </p>
-                </div>
-                <div className="transit-chip">
-                  <span style={{ color: 'var(--accent-cyan)', fontWeight: 600 }}>
-                    🚌 {isLocal ? t.directRoute || 'Direct' : t.transferRoute || 'Correspondance'}
-                  </span>
-                  <strong style={{ color: 'var(--text-main)' }}>~{estMinutes} min</strong>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function AboutView() {
   return (
     <>
@@ -204,10 +115,10 @@ export function AboutView() {
             </p>
           </article>
           <article className="info-card">
-            <h3>🚆 Mobilité Campus Belges</h3>
+            <h3>🏢 Portail Entreprise &amp; Vérification BCE/TVA</h3>
             <p>
-              Estimation des temps de trajet en transports publics (SNCB, STIB, TEC, De Lijn) depuis l'ULB, VUB,
-              UCLouvain, KU Leuven, UGent, UNamur et ULiège.
+              Comptes étudiants et entreprises isolés en base SQL, validation du numéro TVA/BCE belge (10 chiffres)
+              et modération complète avant publication des offres.
             </p>
           </article>
           <article className="info-card">

@@ -132,15 +132,8 @@ export function filterAndSortJobs(jobs: readonly JobOffer[], filters: JobFilterO
     result = result.filter((j) => j.bilingual);
   }
 
-  if (filters.maxCommute > 0) {
-    result = result.filter((j) => j.commuteMinutes <= filters.maxCommute);
-  }
-
   if (filters.sortBy === 'pay') {
     return [...result].sort((a, b) => b.wage - a.wage);
-  }
-  if (filters.sortBy === 'commute') {
-    return [...result].sort((a, b) => a.commuteMinutes - b.commuteMinutes);
   }
   return result;
 }

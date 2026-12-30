@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { ActiveTab, Language, PortalMode, UserSession } from '../types';
 
 interface NavbarProps {
@@ -44,20 +44,8 @@ export function Navbar({
   onOpenCreateJob,
   onLogoutAdmin
 }: NavbarProps) {
-  const [toolsOpen, setToolsOpen] = useState(false);
   const logoClicks = useRef(0);
   const logoTimer = useRef<number | null>(null);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const handleDocClick = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setToolsOpen(false);
-      }
-    };
-    document.addEventListener('click', handleDocClick);
-    return () => document.removeEventListener('click', handleDocClick);
-  }, []);
 
   const handleLogoClick = () => {
     onSelectTab(isAdmin ? 'admin' : 'jobs');
@@ -141,39 +129,13 @@ export function Navbar({
                   💼 <span>{t.navJobs}</span>
                 </button>
 
-                <div className="tools-dropdown" ref={dropdownRef}>
-                  <button
-                    type="button"
-                    onClick={() => setToolsOpen((prev) => !prev)}
-                    className={`capsule-item ${activeTab === 'dimona' || activeTab === 'commute' ? 'active' : ''}`}
-                  >
-                    🧰 <span>{t.toolsMenu}</span> ▾
-                  </button>
-                  {toolsOpen && (
-                    <div className="tools-menu">
-                      <button
-                        type="button"
-                        className="tools-item"
-                        onClick={() => {
-                          onSelectTab('dimona');
-                          setToolsOpen(false);
-                        }}
-                      >
-                        ⏱️ <span>{t.navDimona}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="tools-item"
-                        onClick={() => {
-                          onSelectTab('commute');
-                          setToolsOpen(false);
-                        }}
-                      >
-                        🚆 <span>{t.navCommute}</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onSelectTab('dimona')}
+                  className={`capsule-item ${activeTab === 'dimona' ? 'active' : ''}`}
+                >
+                  ⏱️ <span>{t.navDimona}</span>
+                </button>
 
                 <button
                   type="button"

@@ -17,7 +17,6 @@ import {
 import { Navbar } from './components/Navbar';
 import {
   AboutView,
-  CommuteEstimatorView,
   ContactView,
   DimonaCalculatorView
 } from './components/ToolsViews';
@@ -87,7 +86,6 @@ export function App() {
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedSector, setSelectedSector] = useState('');
   const [bilingualOnly, setBilingualOnly] = useState(false);
-  const [maxCommute, setMaxCommute] = useState(0);
   const [sortBy, setSortBy] = useState<SortOption>('newest');
 
   const [modal, setModal] = useState<ModalState>({ kind: 'none' });
@@ -363,8 +361,6 @@ export function App() {
           />
         ) : activeTab === 'dimona' ? (
           <DimonaCalculatorView t={t} />
-        ) : activeTab === 'commute' ? (
-          <CommuteEstimatorView t={t} jobs={jobs} />
         ) : activeTab === 'about' ? (
           <AboutView />
         ) : activeTab === 'contact' ? (
@@ -379,14 +375,12 @@ export function App() {
             selectedCity={selectedCity}
             selectedSector={selectedSector}
             bilingualOnly={bilingualOnly}
-            maxCommute={maxCommute}
             sortBy={sortBy}
             showLiveAdmin={isAdmin && isLiveEditActive}
             onSearchChange={setSearchTerm}
             onCityChange={setSelectedCity}
             onSectorChange={setSelectedSector}
             onBilingualChange={setBilingualOnly}
-            onMaxCommuteChange={setMaxCommute}
             onSortChange={setSortBy}
             onToggleSave={handleToggleSave}
             onOpenJob={(job) => setModal({ kind: 'job_detail', job })}

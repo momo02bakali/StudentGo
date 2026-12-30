@@ -589,7 +589,6 @@ export function AdminJobModal({
   const [sector, setSector] = useState(existingJob?.sector ?? 'Horeca');
   const [contractType, setContractType] = useState(existingJob?.contractType ?? 'Dimona 650h');
   const [wage, setWage] = useState(String(existingJob?.wage ?? 14.5));
-  const [commuteMinutes, setCommuteMinutes] = useState(String(existingJob?.commuteMinutes ?? 15));
   const [bilingual, setBilingual] = useState(Boolean(existingJob?.bilingual ?? true));
   const [description, setDescription] = useState(existingJob?.description ?? '');
   const [requirements, setRequirements] = useState(
@@ -616,7 +615,6 @@ export function AdminJobModal({
         sector,
         contractType,
         wage: wageVal,
-        commuteMinutes: parseInt(commuteMinutes, 10) || 15,
         bilingual,
         description: description.trim(),
         requirements: reqList,
@@ -684,7 +682,7 @@ export function AdminJobModal({
           </div>
         </div>
 
-        <div className="form-row-3">
+        <div className="form-row-2">
           <div>
             <label className="form-label">Salaire Brut (€/h)</label>
             <input
@@ -693,17 +691,6 @@ export function AdminJobModal({
               className="admin-input"
               value={wage}
               onChange={(e) => setWage(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="form-label">Trajet (min)</label>
-            <input
-              type="number"
-              min={1}
-              max={180}
-              className="admin-input"
-              value={commuteMinutes}
-              onChange={(e) => setCommuteMinutes(e.target.value)}
             />
           </div>
           <div>

@@ -8,10 +8,10 @@
 
 ## 1. Contexte & Objectifs Métier
 
-En Belgique, le travail étudiant est encadré par le **contingent légal Dimona de 650 heures par an** à cotisation de solidarité réduite (**2,71 %** contre **13,07 %** pour un salarié ordinaire) ainsi que par un barème salarial minimum légal. Les étudiants choisissent également leurs missions selon le temps de trajet depuis leur campus universitaire (SNCB, STIB, TEC, De Lijn) et les exigences linguistiques (FR / NL / EN).
+En Belgique, le travail étudiant est encadré par le **contingent légal Dimona de 650 heures par an** à cotisation de solidarité réduite (**2,71 %** contre **13,07 %** pour un salarié ordinaire) ainsi que par un barème salarial minimum légal. Les étudiants recherchent des missions fiables selon la ville, le secteur et les exigences linguistiques (FR / NL / EN).
 
 **StudentGo.be** répond à ces besoins via une plateforme web distribuée à trois acteurs :
-1. **Étudiants :** recherche multicritères, favoris, candidature rapide avec CV, alertes e-mail, calculateur Dimona 650h et estimateur de trajet campus.
+1. **Étudiants :** recherche multicritères, favoris, candidature rapide avec CV, alertes e-mail et calculateur Dimona 650h.
 2. **Entreprises :** création de compte vérifié par numéro **TVA / BCE belge (10 chiffres)** et soumission d'offres soumises à modération anti-fraude.
 3. **Super Administrateurs :** console dédiée permettant la modération des offres, la gestion des profils Entreprises et Étudiants (réinitialisation sécurisée BCrypt, suppression) et le suivi des candidatures.
 
@@ -21,7 +21,7 @@ En Belgique, le travail étudiant est encadré par le **contingent légal Dimona
 
 | ID | Acteur | User Story | Critère d'acceptation |
 | :--- | :--- | :--- | :--- |
-| `US-01` | Étudiant | Rechercher et filtrer les jobs approuvés par mot-clé, ville, secteur, bilinguisme FR/NL et trajet max. | Seules les offres `status = 'approved'` sont visibles publiquement ; tri par date, salaire ou trajet. |
+| `US-01` | Étudiant | Rechercher et filtrer les jobs approuvés par mot-clé, ville, secteur et bilinguisme FR/NL. | Seules les offres `status = 'approved'` sont visibles publiquement ; tri par date ou salaire. |
 | `US-02` | Étudiant | Calculer mon solde d'heures Dimona 650h et mon économie ONSS estimée. | Alerte visuelle automatique au-delà de 650h ; calcul instantané de l'économie (13,07 % vs 2,71 %). |
 | `US-03` | Étudiant | Postuler à une offre existante et créer une alerte e-mail. | Vérification serveur de l'existence de l'offre (`404` sinon) et validation stricte de l'e-mail (`400` sinon). |
 | `US-04` | Étudiant / Entreprise | Créer un compte et m'authentifier dans un espace isolé. | Tables SQL séparées (`students` vs `enterprises`), mots de passe hachés BCrypt, validation TVA belge à 10 chiffres. |
@@ -47,5 +47,5 @@ En Belgique, le travail étudiant est encadré par le **contingent légal Dimona
 1. **Itération 1 — Fondations & Gouvernance :** Définition du contrat d'architecture, licence MIT, séparation des schémas SQL et configuration par variables d'environnement (`.env.example`).
 2. **Itération 2 — Micro-service `auth-service` (`:8091`) :** Migrations Flyway (`V1__init_auth_schema.sql`), entités JPA (`Student`, `Enterprise`, `Admin`, `AdminSession`), hachage BCrypt, jetons Bearer SHA-256, validation TVA belge et tests JUnit 5.
 3. **Itération 3 — Micro-service `jobs-service` (`:8092`) :** Migrations Flyway (`V1`–`V3`), CRUD offres, moteur anti-fraude, candidatures, alertes, client HTTP inter-services `AuthServiceClient` et tests JUnit 5.
-4. **Itération 4 — Interface `frontend` React + TypeScript :** Portail Étudiant (filtres, Dimona 650h, trajets campus), Portail Entreprise, Console Super Admin dédiée, design responsive (desktop, demi-écran, mobile) et tests Vitest.
+4. **Itération 4 — Interface `frontend` React + TypeScript :** Portail Étudiant (filtres, favoris, calculateur Dimona 650h), Portail Entreprise, Console Super Admin dédiée, design responsive (desktop, demi-écran, mobile) et tests Vitest.
 5. **Itération 5 — Conteneurisation, Sécurité & CI/CD :** 3 `Dockerfile` multi-étapes épinglés, `docker-compose.yml`, workflow GitHub Actions + `release-please` et audit de sécurité OWASP.

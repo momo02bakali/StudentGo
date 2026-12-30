@@ -111,7 +111,6 @@ describe('StudentGo Frontend Domain Logic', () => {
       selectedCity: '',
       selectedSector: '',
       bilingualOnly: false,
-      maxCommute: 0,
       sortBy: 'pay'
     });
     expect(byPay.map((j) => j.id)).toEqual(['2', '1']);
@@ -123,7 +122,6 @@ describe('StudentGo Frontend Domain Logic', () => {
       selectedCity: 'Brussels',
       selectedSector: '',
       bilingualOnly: true,
-      maxCommute: 20,
       sortBy: 'newest'
     });
     expect(brusselsBilingual.map((j) => j.id)).toEqual(['1']);

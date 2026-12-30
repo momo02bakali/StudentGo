@@ -20,14 +20,12 @@ interface JobsViewProps {
   selectedCity: string;
   selectedSector: string;
   bilingualOnly: boolean;
-  maxCommute: number;
   sortBy: SortOption;
   showLiveAdmin: boolean;
   onSearchChange: (val: string) => void;
   onCityChange: (val: string) => void;
   onSectorChange: (val: string) => void;
   onBilingualChange: (val: boolean) => void;
-  onMaxCommuteChange: (val: number) => void;
   onSortChange: (val: SortOption) => void;
   onToggleSave: (jobId: string) => void;
   onOpenJob: (job: JobOffer) => void;
@@ -44,14 +42,12 @@ export function JobsView({
   selectedCity,
   selectedSector,
   bilingualOnly,
-  maxCommute,
   sortBy,
   showLiveAdmin,
   onSearchChange,
   onCityChange,
   onSectorChange,
   onBilingualChange,
-  onMaxCommuteChange,
   onSortChange,
   onToggleSave,
   onOpenJob,
@@ -67,7 +63,6 @@ export function JobsView({
     selectedCity,
     selectedSector,
     bilingualOnly,
-    maxCommute,
     sortBy
   });
 
@@ -167,19 +162,6 @@ export function JobsView({
               </label>
             </div>
             <div className="filter-group">
-              <div className="filter-title">🚆 {t.maxCommute}</div>
-              <select
-                className="custom-select no-icon"
-                value={maxCommute}
-                onChange={(e) => onMaxCommuteChange(Number(e.target.value))}
-              >
-                <option value={0}>{t.anyCommute}</option>
-                <option value={15}>{t.under15}</option>
-                <option value={30}>{t.under30}</option>
-                <option value={45}>{t.under45}</option>
-              </select>
-            </div>
-            <div className="filter-group">
               <div className="filter-title">🛡️ {t.dimonaCompliant}</div>
               <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{t.dimonaNotice}</p>
             </div>
@@ -212,7 +194,6 @@ export function JobsView({
               >
                 <option value="newest">{t.newest}</option>
                 <option value="pay">{t.highestPay}</option>
-                <option value="commute">{t.shortestCommute}</option>
               </select>
             </div>
           </div>
@@ -282,7 +263,6 @@ export function JobsView({
 
                     <div className="job-tags-row">
                       <span className="badge badge-dimona">✓ {job.contractType || 'Dimona 650h'}</span>
-                      <span className="badge badge-commute">🕒 {job.commuteMinutes} min</span>
                       {job.bilingual && <span className="badge badge-lang">FR/NL</span>}
                     </div>
 
