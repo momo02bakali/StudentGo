@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/momo02bakali/StudentGo/compare/v1.1.0...v1.2.0) (2026-12-30)
+
+
+### Features
+
+* remove commute planner and commute filter from job board ([ca56d26](https://github.com/momo02bakali/StudentGo/commit/ca56d26ab73e2fef83ec8e09e0c123826f32bc66))
+
 ## [1.1.0](https://github.com/momo02bakali/StudentGo/compare/v1.0.0...v1.1.0) (2026-12-01)
 
 
