@@ -64,6 +64,11 @@ function readSavedIds(): string[] {
   }
 }
 
+/**
+ * Root application shell for StudentGo.be.
+ * Coordinates the three portals (Student, Enterprise, Super Admin), trilingual UI (FR/NL/EN),
+ * and REST synchronization with the independent `auth-service` and `jobs-service` microservices.
+ */
 export function App() {
   const [lang, setLang] = useState<Language>('FR');
   const [mode, setMode] = useState<PortalMode>('student');
@@ -97,11 +102,16 @@ export function App() {
 
   const t = translations[lang] ?? translations.FR;
 
+  // Synchronize the <html lang> attribute and document title when the user switches language.
   useEffect(() => {
     document.documentElement.lang = lang.toLowerCase();
     document.title = t.pageTitle;
   }, [lang, t.pageTitle]);
 
+  /**
+   * Loads privileged dashboard datasets in parallel across both microservices
+   * (`jobs-service` for offers/applications and `auth-service` for enterprise/student accounts).
+   */
   const loadAdminData = useCallback(async () => {
     try {
       const [allJobs, apps, ents, stus] = await Promise.all([
@@ -132,6 +142,7 @@ export function App() {
     return undefined;
   }, [showStudyDisclaimer]);
 
+  // Hydrate public approved jobs (with offline sample fallback) and restore any active admin Bearer session.
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -159,6 +170,7 @@ export function App() {
     };
   }, [loadAdminData]);
 
+  // Hidden keyboard shortcut (Ctrl/Cmd + Shift + A) to open the Super Admin login modal.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
@@ -170,6 +182,7 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Persists student job favorites in browser localStorage.
   const handleToggleSave = (jobId: string) => {
     setSavedJobIds((prev) => {
       const next = prev.includes(jobId) ? prev.filter((id) => id !== jobId) : [...prev, jobId];
@@ -204,6 +217,7 @@ export function App() {
     setCurrentUser((prev) => (prev?.role === 'admin' ? null : prev));
   };
 
+  // Creates or updates a job offer through the admin-protected jobs-service endpoint.
   const handleAdminSaveJob = async (id: string | null, payload: JobWritePayload) => {
     if (id) {
       const updated = await jobsClient.adminUpdateJob(id, payload);
@@ -214,6 +228,7 @@ export function App() {
     }
   };
 
+  // Approves a pending enterprise job submission so it becomes publicly visible to students.
   const handleAdminApproveJob = async (job: JobOffer) => {
     try {
       const updated = await jobsClient.adminUpdateJob(job.id, {

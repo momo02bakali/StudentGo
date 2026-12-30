@@ -168,3 +168,4 @@
 - Publication automatisée des **3 images Docker versionnées** (`v1.0.0` puis `v1.1.0`) sur **GitHub Container Registry (GHCR)** via `release-please`.
 - Mise en production en ligne sur **AWS EC2 (`eu-north-1`)** avec `docker-compose.yml` (4 conteneurs sains : `frontend`, `auth-service`, `jobs-service` et `mariadb` sur volume persistant `db_data`) et déploiement continu par clés SSH via GitHub Actions Secrets.
 - Ajout d'un écran d'avertissement pédagogique trilingue (`FR` / `NL` / `EN`) avant l'accès au site de démonstration (`v1.1.0`).
+- Activation du **HTTPS automatique (Caddy 2 + Let's Encrypt)** sur AWS EC2 (`https://studentgo.16.171.182.89.sslip.io`) avec redirection permanente HTTP → HTTPS et ouverture du port `443` dans le Security Group EC2.

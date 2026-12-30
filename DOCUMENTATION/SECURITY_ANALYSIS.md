@@ -8,7 +8,8 @@ Ce document présente l'analyse des risques et les mesures de sécurité mises e
 
 ```mermaid
 flowchart LR
-    Browser["Navigateur (React + TS)"] -->|HTTP/JSON| Nginx["studentgo-web (Nginx 1.27.4)"]
+    Browser["Navigateur (React + TS)"] -->|HTTPS TLS / Let's Encrypt| Caddy["Caddy 2 Reverse Proxy (:443)"]
+    Caddy -->|HTTP| Nginx["studentgo-web (Nginx 1.27.4)"]
     Nginx -->|/api/auth/*| Auth["auth-service (:8091)"]
     Nginx -->|/api/jobs/*| Jobs["jobs-service (:8092)"]
     Jobs -->|GET /api/auth/admin/verify| Auth
@@ -40,8 +41,8 @@ Principaux actifs à protéger :
 
 ---
 
-## 3. Limites Connues & Pistes d'Amélioration (Production)
+## 3. Sécurisation en Production & Pistes d'Amélioration
 
-1. **Terminaison TLS (HTTPS) :** En déploiement public, placer un reverse-proxy TLS (Caddy / Let's Encrypt ou AWS ALB) devant `studentgo-web` afin de chiffrer les jetons Bearer en transit et d'activer `Strict-Transport-Security`.
+1. **Terminaison TLS (HTTPS — Active en production) :** Un reverse-proxy **Caddy 2** avec certificat automatique **Let's Encrypt** chiffre tout le trafic sur `https://studentgo.16.171.182.89.sslip.io` (redirection permanente HTTP `:80` → HTTPS `:443`), protégeant les identifiants et les jetons Bearer en transit.
 2. **Limitation de débit (Rate Limiting) :** Ajouter une limite par IP (ex: Bucket4j ou `limit_req_zone` Nginx) sur `/api/auth/*/login` pour renforcer la protection contre le brute-force.
 3. **Stockage objet des CV :** Remplacer la référence nominale du fichier CV par un téléversement vers un stockage S3 privé avec analyse antivirus ClamAV et URL pré-signées à courte durée de vie.
