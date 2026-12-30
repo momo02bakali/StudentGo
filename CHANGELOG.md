@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/momo02bakali/StudentGo/compare/v1.2.0...v1.3.0) (2026-12-30)
+
+
+### Features
+
+* add multi-select language and Belgian university city filters with 4-way sorting ([8f28b67](https://github.com/momo02bakali/StudentGo/commit/8f28b678e4a960ee68ad0486aeb4bfcf461dac38))
+
 ## [1.2.0](https://github.com/momo02bakali/StudentGo/compare/v1.1.0...v1.2.0) (2026-12-30)
 
 
