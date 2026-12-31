@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { authClient } from './api/authClient';
 import { jobsClient } from './api/jobsClient';
 import { AdminConsole } from './components/AdminConsole';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { EnterprisePortal } from './components/EnterprisePortal';
+import { Footer } from './components/Footer';
 import { JobsView } from './components/JobsView';
 import {
   AcademicDisclaimerModal,
@@ -390,90 +392,14 @@ export function App() {
         )}
       </main>
 
-      <footer className="footer">
-        <div className="container footer-content">
-          <div>
-            <img src="/images/logo.png" alt="StudentGo Logo" className="footer-logo-img" />
-            <p
-              style={{
-                color: 'var(--text-subtle)',
-                fontSize: '0.85rem',
-                marginTop: '0.6rem',
-                maxWidth: '420px'
-              }}
-            >
-              {t.footerLegal}
-            </p>
-          </div>
-          <div>
-            <h4>{t.legalRightsBE}</h4>
-            <ul className="footer-links">
-              <li>
-                <a
-                  href="#mentions"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setModal({ kind: 'legal', tab: 'mentions' });
-                  }}
-                >
-                  Mentions Légales
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#rgpd"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setModal({ kind: 'legal', tab: 'rgpd' });
-                  }}
-                >
-                  Politique RGPD
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#cgu"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setModal({ kind: 'legal', tab: 'cgu' });
-                  }}
-                >
-                  CGU &amp; Dimona 650h
-                </a>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4>StudentGo</h4>
-            <ul className="footer-links">
-              <li>
-                <a
-                  href="#about"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setMode('student');
-                    setActiveTab('about');
-                  }}
-                >
-                  À propos
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#contact"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setMode('student');
-                    setActiveTab('contact');
-                  }}
-                >
-                  Contact
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </footer>
+      <Footer
+        t={t}
+        onOpenLegal={(tab) => setModal({ kind: 'legal', tab })}
+        onNavigateInfo={(tab) => {
+          setMode('student');
+          setActiveTab(tab);
+        }}
+      />
 
       {showStudyDisclaimer && (
         <AcademicDisclaimerModal
@@ -491,24 +417,7 @@ export function App() {
       )}
 
       {showCookieBanner && !showStudyDisclaimer && (
-        <div className="cookie-banner">
-          <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '0.85rem' }}>
-            🍪 Nous utilisons uniquement des cookies techniques essentiels au fonctionnement du site.
-          </p>
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="btn-primary"
-              style={{ height: '38px' }}
-              onClick={() => saveCookieConsent('all')}
-            >
-              Tout accepter
-            </button>
-            <button type="button" className="btn-secondary" onClick={() => saveCookieConsent('essential')}>
-              Essentiels uniquement
-            </button>
-          </div>
-        </div>
+        <CookieConsentBanner onSelect={saveCookieConsent} />
       )}
 
       {modal.kind === 'job_detail' && (
