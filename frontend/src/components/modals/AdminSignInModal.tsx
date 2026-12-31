@@ -46,9 +46,12 @@ export function AdminSignInModal({
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div>
-          <label className="form-label">Nom d'utilisateur</label>
+          <label className="form-label" htmlFor="admin-username">Nom d'utilisateur</label>
           <input
+            id="admin-username"
+            name="username"
             type="text"
+            autoComplete="username"
             required
             autoFocus
             className="admin-input"
@@ -58,9 +61,12 @@ export function AdminSignInModal({
           />
         </div>
         <div>
-          <label className="form-label">Mot de passe</label>
+          <label className="form-label" htmlFor="admin-password">Mot de passe</label>
           <input
+            id="admin-password"
+            name="password"
             type="password"
+            autoComplete="current-password"
             required
             className="admin-input"
             value={password}

@@ -94,9 +94,12 @@ export function JobDetailsAndApplyModal({
           <form onSubmit={handleApply} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
             <div className="form-row-2">
               <div>
-                <label className="form-label">{t.fullName}</label>
+                <label className="form-label" htmlFor="apply-name">{t.fullName}</label>
                 <input
+                  id="apply-name"
+                  name="name"
                   type="text"
+                  autoComplete="name"
                   required
                   minLength={2}
                   className="custom-input no-icon"
@@ -106,9 +109,12 @@ export function JobDetailsAndApplyModal({
                 />
               </div>
               <div>
-                <label className="form-label">{t.studentEmail}</label>
+                <label className="form-label" htmlFor="apply-email">{t.studentEmail}</label>
                 <input
+                  id="apply-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   className="custom-input no-icon"
                   value={email}
@@ -118,8 +124,10 @@ export function JobDetailsAndApplyModal({
               </div>
             </div>
             <div>
-              <label className="form-label">{t.uploadCv}</label>
+              <label className="form-label" htmlFor="apply-cv">{t.uploadCv}</label>
               <input
+                id="apply-cv"
+                name="cv"
                 type="file"
                 accept=".pdf,.doc,.docx"
                 className="custom-input no-icon"

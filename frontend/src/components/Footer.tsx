@@ -32,7 +32,7 @@ export function Footer({ t, onOpenLegal, onNavigateInfo }: FooterProps) {
                   onOpenLegal('mentions');
                 }}
               >
-                Mentions Légales
+                {t.legalMentions || 'Mentions Légales'}
               </a>
             </li>
             <li>
@@ -43,7 +43,7 @@ export function Footer({ t, onOpenLegal, onNavigateInfo }: FooterProps) {
                   onOpenLegal('rgpd');
                 }}
               >
-                Politique RGPD
+                {t.legalPrivacy || 'Politique RGPD'}
               </a>
             </li>
             <li>
@@ -54,7 +54,7 @@ export function Footer({ t, onOpenLegal, onNavigateInfo }: FooterProps) {
                   onOpenLegal('cgu');
                 }}
               >
-                CGU &amp; Dimona 650h
+                {t.legalTerms || 'CGU & Dimona 650h'}
               </a>
             </li>
           </ul>
@@ -70,7 +70,7 @@ export function Footer({ t, onOpenLegal, onNavigateInfo }: FooterProps) {
                   onNavigateInfo('about');
                 }}
               >
-                À propos
+                {t.navAbout || 'À propos'}
               </a>
             </li>
             <li>
@@ -81,7 +81,7 @@ export function Footer({ t, onOpenLegal, onNavigateInfo }: FooterProps) {
                   onNavigateInfo('contact');
                 }}
               >
-                Contact
+                {t.navContact || 'Contact'}
               </a>
             </li>
           </ul>

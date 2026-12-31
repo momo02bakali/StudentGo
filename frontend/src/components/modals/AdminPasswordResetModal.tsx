@@ -48,9 +48,12 @@ export function AdminPasswordResetModal({
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div>
-          <label className="form-label">Nouveau mot de passe (min. 4 caractères)</label>
+          <label className="form-label" htmlFor="admin-reset-password">Nouveau mot de passe (min. 4 caractères)</label>
           <input
+            id="admin-reset-password"
+            name="newPassword"
             type="password"
+            autoComplete="new-password"
             required
             minLength={4}
             autoFocus

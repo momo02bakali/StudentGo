@@ -219,6 +219,7 @@ export function EnterprisePortal({ t, activeApprovedCount, onSubmitJob }: Enterp
                         <button
                           key={lang}
                           type="button"
+                          aria-pressed={active}
                           className={`filter-chip ${active ? 'active' : ''}`}
                           onClick={() =>
                             setLanguages((prev) =>

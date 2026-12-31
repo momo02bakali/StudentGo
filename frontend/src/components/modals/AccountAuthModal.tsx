@@ -127,9 +127,12 @@ export function AccountAuthModal({
         {isSignUp && role === 'student' && (
           <>
             <div>
-              <label className="form-label">{t.fullName} *</label>
+              <label className="form-label" htmlFor="auth-name">{t.fullName} *</label>
               <input
+                id="auth-name"
+                name="name"
                 type="text"
+                autoComplete="name"
                 required
                 minLength={2}
                 className="custom-input no-icon"
@@ -139,8 +142,10 @@ export function AccountAuthModal({
               />
             </div>
             <div>
-              <label className="form-label">{t.universityCampus}</label>
+              <label className="form-label" htmlFor="auth-university">{t.universityCampus}</label>
               <select
+                id="auth-university"
+                name="university"
                 className="custom-select no-icon"
                 value={university}
                 onChange={(e) => setUniversity(e.target.value)}
@@ -158,9 +163,12 @@ export function AccountAuthModal({
         {isSignUp && role === 'enterprise' && (
           <>
             <div>
-              <label className="form-label">{t.companyName} *</label>
+              <label className="form-label" htmlFor="auth-company">{t.companyName} *</label>
               <input
+                id="auth-company"
+                name="companyName"
                 type="text"
+                autoComplete="organization"
                 required
                 minLength={2}
                 className="custom-input no-icon"
@@ -171,8 +179,10 @@ export function AccountAuthModal({
             </div>
             <div className="form-row-2">
               <div>
-                <label className="form-label">{t.vatNumber} *</label>
+                <label className="form-label" htmlFor="auth-vat">{t.vatNumber} *</label>
                 <input
+                  id="auth-vat"
+                  name="vatNumber"
                   type="text"
                   required
                   className="custom-input no-icon"
@@ -182,8 +192,10 @@ export function AccountAuthModal({
                 />
               </div>
               <div>
-                <label className="form-label">Secteur</label>
+                <label className="form-label" htmlFor="auth-sector">Secteur</label>
                 <select
+                  id="auth-sector"
+                  name="sector"
                   className="custom-select no-icon"
                   value={sector}
                   onChange={(e) => setSector(e.target.value)}
@@ -200,9 +212,12 @@ export function AccountAuthModal({
         )}
 
         <div>
-          <label className="form-label">{role === 'student' ? t.studentEmail : t.proEmail} *</label>
+          <label className="form-label" htmlFor="auth-identifier">{role === 'student' ? t.studentEmail : t.proEmail} *</label>
           <input
+            id="auth-identifier"
+            name="email"
             type="text"
+            autoComplete="username"
             required
             className="custom-input no-icon"
             value={identifier}
@@ -212,9 +227,12 @@ export function AccountAuthModal({
         </div>
 
         <div>
-          <label className="form-label">{t.password} *</label>
+          <label className="form-label" htmlFor="auth-password">{t.password} *</label>
           <input
+            id="auth-password"
+            name="password"
             type="password"
+            autoComplete={isSignUp ? 'new-password' : 'current-password'}
             required
             className="custom-input no-icon"
             value={password}

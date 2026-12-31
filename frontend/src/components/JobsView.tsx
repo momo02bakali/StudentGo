@@ -146,6 +146,8 @@ export function JobsView({
               <div className="input-wrapper">
                 <span className="input-icon" aria-hidden="true">🔍</span>
                 <input
+                  id="hero-search"
+                  name="search"
                   type="text"
                   className="custom-input"
                   value={searchTerm}
@@ -157,6 +159,8 @@ export function JobsView({
               <div className="input-wrapper">
                 <span className="input-icon" aria-hidden="true">📍</span>
                 <select
+                  id="hero-city"
+                  name="city"
                   className="custom-select"
                   value={heroCitySelectValue}
                   aria-label={t.allCities}
@@ -185,6 +189,8 @@ export function JobsView({
               <div className="input-wrapper">
                 <span className="input-icon" aria-hidden="true">🏷️</span>
                 <select
+                  id="hero-sector"
+                  name="sector"
                   className="custom-select"
                   value={selectedSector}
                   aria-label={t.allSectors}
@@ -334,6 +340,7 @@ export function JobsView({
               </label>
               <select
                 id="sort-select"
+                name="sort"
                 className="custom-select no-icon"
                 style={{ width: 'auto', height: '38px' }}
                 value={sortBy}

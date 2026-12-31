@@ -82,8 +82,10 @@ export function AdminJobEditorModal({
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div>
-          <label className="form-label">Intitulé du Poste</label>
+          <label className="form-label" htmlFor="admin-job-title">Intitulé du Poste</label>
           <input
+            id="admin-job-title"
+            name="title"
             type="text"
             required
             minLength={3}
@@ -95,8 +97,10 @@ export function AdminJobEditorModal({
 
         <div className="form-row-2">
           <div>
-            <label className="form-label">Employeur / Entreprise</label>
+            <label className="form-label" htmlFor="admin-job-employer">Employeur / Entreprise</label>
             <input
+              id="admin-job-employer"
+              name="employer"
               type="text"
               required
               className="admin-input"
@@ -105,8 +109,10 @@ export function AdminJobEditorModal({
             />
           </div>
           <div>
-            <label className="form-label">Ville / Commune (Belgique)</label>
+            <label className="form-label" htmlFor="admin-job-city">Ville / Commune (Belgique)</label>
             <input
+              id="admin-job-city"
+              name="city"
               type="text"
               required
               className="admin-input"
@@ -118,8 +124,10 @@ export function AdminJobEditorModal({
 
         <div className="form-row-2">
           <div>
-            <label className="form-label">Salaire Brut (€/h)</label>
+            <label className="form-label" htmlFor="admin-job-wage">Salaire Brut (€/h)</label>
             <input
+              id="admin-job-wage"
+              name="wage"
               type="text"
               required
               className="admin-input"
@@ -128,8 +136,8 @@ export function AdminJobEditorModal({
             />
           </div>
           <div>
-            <label className="form-label">Secteur</label>
-            <select className="admin-input" value={sector} onChange={(e) => setSector(e.target.value)}>
+            <label className="form-label" htmlFor="admin-job-sector">Secteur</label>
+            <select id="admin-job-sector" name="sector" className="admin-input" value={sector} onChange={(e) => setSector(e.target.value)}>
               {SECTORS.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -140,8 +148,10 @@ export function AdminJobEditorModal({
         </div>
 
         <div>
-          <label className="form-label">Contrat</label>
+          <label className="form-label" htmlFor="admin-job-contract">Contrat</label>
           <select
+            id="admin-job-contract"
+            name="contractType"
             className="admin-input"
             value={contractType}
             onChange={(e) => setContractType(e.target.value)}
@@ -155,8 +165,10 @@ export function AdminJobEditorModal({
         </div>
 
         <div>
-          <label className="form-label">Description Complète</label>
+          <label className="form-label" htmlFor="admin-job-desc">Description Complète</label>
           <textarea
+            id="admin-job-desc"
+            name="description"
             rows={3}
             required
             minLength={5}
@@ -167,8 +179,10 @@ export function AdminJobEditorModal({
         </div>
 
         <div>
-          <label className="form-label">Prérequis (séparés par des virgules)</label>
+          <label className="form-label" htmlFor="admin-job-reqs">Prérequis (séparés par des virgules)</label>
           <input
+            id="admin-job-reqs"
+            name="requirements"
             type="text"
             className="admin-input"
             value={requirements}
@@ -176,8 +190,10 @@ export function AdminJobEditorModal({
           />
         </div>
 
-        <label className="checkbox-label">
+        <label className="checkbox-label" htmlFor="admin-job-bilingual">
           <input
+            id="admin-job-bilingual"
+            name="bilingual"
             type="checkbox"
             className="checkbox-input"
             checked={bilingual}

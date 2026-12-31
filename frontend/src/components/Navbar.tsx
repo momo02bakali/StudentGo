@@ -106,7 +106,7 @@ export function Navbar({
               type="button"
               onClick={handleLogoClick}
               className="brand-logo"
-              aria-label="StudentGo — Accueil"
+              aria-label={t.homeAria || 'StudentGo — Accueil'}
             >
               <img src="/images/logo.png" alt="StudentGo Logo" className="brand-logo-img" />
             </button>
@@ -145,7 +145,7 @@ export function Navbar({
                   className={`capsule-item ${activeTab === 'about' ? 'active' : ''}`}
                   aria-current={activeTab === 'about' ? 'page' : undefined}
                 >
-                  <span aria-hidden="true">ℹ️</span> À propos
+                  <span aria-hidden="true">ℹ️</span> {t.navAbout || 'À propos'}
                 </button>
                 <button
                   type="button"
@@ -153,7 +153,7 @@ export function Navbar({
                   className={`capsule-item ${activeTab === 'contact' ? 'active' : ''}`}
                   aria-current={activeTab === 'contact' ? 'page' : undefined}
                 >
-                  <span aria-hidden="true">✉️</span> Contact
+                  <span aria-hidden="true">✉️</span> {t.navContact || 'Contact'}
                 </button>
               </div>
             )}
@@ -164,8 +164,8 @@ export function Navbar({
                   type="button"
                   onClick={() => onSelectTab(activeTab === 'saved' ? 'jobs' : 'saved')}
                   className="action-icon-btn"
-                  title="Jobs sauvegardés"
-                  aria-label="Jobs sauvegardés"
+                  title={t.savedJobsAria || 'Jobs sauvegardés'}
+                  aria-label={t.savedJobsAria || 'Jobs sauvegardés'}
                   aria-pressed={activeTab === 'saved'}
                 >
                   <span aria-hidden="true">{savedCount > 0 ? '❤️' : '🤍'}</span>
@@ -185,10 +185,12 @@ export function Navbar({
               )}
 
               <select
+                id="nav-lang-select"
+                name="lang"
                 value={lang}
                 onChange={(e) => onChangeLang(e.target.value as Language)}
                 className="lang-select-modern"
-                aria-label="Langue"
+                aria-label={t.langSelectAria || 'Langue'}
               >
                 <option value="FR">FR</option>
                 <option value="NL">NL</option>

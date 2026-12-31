@@ -48,9 +48,12 @@ export function JobAlertSubscriptionModal({
       ) : (
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div>
-            <label className="form-label">Votre Adresse E-mail :</label>
+            <label className="form-label" htmlFor="alert-email">Votre Adresse E-mail :</label>
             <input
+              id="alert-email"
+              name="email"
               type="email"
+              autoComplete="email"
               required
               className="custom-input no-icon"
               value={email}
