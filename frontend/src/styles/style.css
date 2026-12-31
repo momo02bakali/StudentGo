@@ -987,12 +987,6 @@ textarea.custom-input {
   color: #1d4ed8;
 }
 
-.badge-commute {
-  background: #f8fafc;
-  border: 1px solid var(--border-color);
-  color: var(--text-muted);
-}
-
 .badge-lang {
   background: #fdf2f8;
   border: 1px solid #fbcfe8;
@@ -1036,7 +1030,7 @@ textarea.custom-input {
 }
 
 /* ==========================================================================
-   TOOLS: DIMONA CALCULATOR & COMMUTE ESTIMATOR
+   TOOLS: DIMONA CALCULATOR
    ========================================================================== */
 .tool-page {
   padding-top: 2.5rem;
@@ -1077,12 +1071,6 @@ textarea.custom-input {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.tool-icon.cyan {
-  background: #f0f9ff;
-  border-color: #bae6fd;
-  color: var(--accent-cyan);
 }
 
 .tool-grid {
@@ -1136,34 +1124,6 @@ textarea.custom-input {
   height: 100%;
   border-radius: 999px;
   transition: width 0.25s ease;
-}
-
-.commute-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 1rem;
-}
-
-.commute-card {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.transit-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #ffffff;
-  border: 1px solid var(--border-color);
-  padding: 0.55rem 0.85rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
 }
 
 /* ==========================================================================

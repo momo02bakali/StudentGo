@@ -13,11 +13,9 @@ export interface JobOffer {
   title: string;
   employer: string;
   city: string;
-  campusProximity?: string | null;
   sector: string;
   contractType: string;
   wage: number;
-  commuteMinutes: number;
   bilingual: boolean;
   languages: string[];
   description: string;
@@ -39,7 +37,6 @@ export interface JobWritePayload {
   sector: string;
   contractType: string;
   wage: number;
-  commuteMinutes?: number;
   bilingual?: boolean;
   description: string;
   requirements?: string[];

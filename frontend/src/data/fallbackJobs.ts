@@ -6,11 +6,9 @@ export const fallbackJobs: JobOffer[] = [
     "title": "Student Barista & Service (Weekend / Soirs)",
     "employer": "Café Belga",
     "city": "Brussels (Ixelles / Flagey)",
-    "campusProximity": "10 mins from ULB Solbosch / VUB",
     "sector": "Horeca",
     "contractType": "Dimona 650h",
     "wage": 14.2,
-    "commuteMinutes": 12,
     "bilingual": true,
     "languages": [
       "FR",
@@ -36,11 +34,9 @@ export const fallbackJobs: JobOffer[] = [
     "title": "Vendeur / Vendeuse Électronique & Gaming",
     "employer": "Fnac City 2",
     "city": "Brussels (Center)",
-    "campusProximity": "8 mins via STIB Métro Rogier",
     "sector": "Retail",
     "contractType": "Dimona 650h",
     "wage": 13.8,
-    "commuteMinutes": 15,
     "bilingual": true,
     "languages": [
       "FR",
@@ -65,11 +61,9 @@ export const fallbackJobs: JobOffer[] = [
     "title": "Student Data Entry & Admin Assistant",
     "employer": "KBC Bank NV",
     "city": "Leuven",
-    "campusProximity": "5 mins from KU Leuven City Campus",
     "sector": "Office/Admin",
     "contractType": "Dimona 650h",
     "wage": 15.5,
-    "commuteMinutes": 8,
     "bilingual": false,
     "languages": [
       "NL",
@@ -94,11 +88,9 @@ export const fallbackJobs: JobOffer[] = [
     "title": "Hôte / Hôtesse d'Accueil Événementiel",
     "employer": "Namur Expo & Events",
     "city": "Namur",
-    "campusProximity": "12 mins from UNamur Campus",
     "sector": "Event",
     "contractType": "Dimona 650h",
     "wage": 14,
-    "commuteMinutes": 10,
     "bilingual": false,
     "languages": [
       "FR"
@@ -122,11 +114,9 @@ export const fallbackJobs: JobOffer[] = [
     "title": "Tuteur / Tutrice Mathématiques & Physique (Secondaire)",
     "employer": "MySherpa Belgique",
     "city": "Liège",
-    "campusProximity": "7 mins from ULiège Place 20-Août",
     "sector": "Tutoring",
     "contractType": "Dimona 650h",
     "wage": 16.5,
-    "commuteMinutes": 14,
     "bilingual": false,
     "languages": [
       "FR"
@@ -150,11 +140,9 @@ export const fallbackJobs: JobOffer[] = [
     "title": "Student Preparateur de Commandes / Order Picker",
     "employer": "Colruyt Group Distribution",
     "city": "Ghent (Halle / Gent-Zeehaven)",
-    "campusProximity": "20 mins via De Lijn Bus",
     "sector": "Logistics",
     "contractType": "Dimona 650h",
     "wage": 15.1,
-    "commuteMinutes": 22,
     "bilingual": false,
     "languages": [
       "NL"
@@ -178,11 +166,9 @@ export const fallbackJobs: JobOffer[] = [
     "title": "Développeur Web Junior (Étudiant Web / React)",
     "employer": "Odoo SA",
     "city": "Louvain-la-Neuve",
-    "campusProximity": "5 mins from UCLouvain Campus",
     "sector": "Tech",
     "contractType": "Student Internship",
     "wage": 16,
-    "commuteMinutes": 6,
     "bilingual": false,
     "languages": [
       "FR",
@@ -207,11 +193,9 @@ export const fallbackJobs: JobOffer[] = [
     "title": "Étudiant Aide-Soignant / Accueil Médical",
     "employer": "Cliniques Universitaires Saint-Luc",
     "city": "Brussels (Woluwe)",
-    "campusProximity": "3 mins from UCLouvain Woluwe Campus",
     "sector": "Healthcare",
     "contractType": "Dimona 650h",
     "wage": 15.8,
-    "commuteMinutes": 5,
     "bilingual": true,
     "languages": [
       "FR",

@@ -237,7 +237,6 @@ export function App() {
         sector: job.sector,
         contractType: job.contractType,
         wage: job.wage,
-        commuteMinutes: job.commuteMinutes,
         bilingual: job.bilingual,
         description: job.description,
         requirements: job.requirements,
