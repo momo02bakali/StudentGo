@@ -3,13 +3,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Live Demo](https://img.shields.io/badge/En_Ligne_HTTPS-studentgo.16.171.182.89.sslip.io-success)](https://studentgo.16.171.182.89.sslip.io)
 
-🌐 **Site en ligne (Production AWS EC2 — Caddy HTTPS / Let's Encrypt, Docker Compose & GHCR `v1.1.0`) :** **[https://studentgo.16.171.182.89.sslip.io](https://studentgo.16.171.182.89.sslip.io)**
+**Site en ligne (Production AWS EC2 — Caddy HTTPS / Let's Encrypt, Docker Compose & GHCR `v1.1.0`) :** **[https://studentgo.16.171.182.89.sslip.io](https://studentgo.16.171.182.89.sslip.io)**
 
 **StudentGo.be** est une application web full-stack distribuée dédiée à l'emploi étudiant en Belgique (contingent légal **Dimona 650h**, recherche multicritères d'offres vérifiées, portail Entreprise avec vérification TVA/BCE et console Super Admin).
 
 ---
 
-## 🏗️ Architecture Technique
+## Architecture Technique
 
 | Composant | Technologie | Port par défaut | Rôle |
 | :--- | :--- | :---: | :--- |
@@ -20,7 +20,7 @@
 
 ---
 
-## 🚀 Démarrage Rapide
+## Démarrage Rapide
 
 ### Option A — Avec Docker Compose (Recommandé en serveur / prod)
 
@@ -57,7 +57,7 @@ Ouvrez ensuite **http://localhost**.
 
 ---
 
-## 🧪 Exécution des Tests Automatisés
+## Exécution des Tests Automatisés
 
 ```bash
 # Tests unitaires & d'intégration JUnit 5 — auth-service (7 tests, H2 + Flyway)
@@ -72,7 +72,7 @@ cd frontend && npm run typecheck && npm test && npm run build
 
 ---
 
-## 📚 Documentation Complète
+## Documentation Complète
 
 - **[Cahier des Charges & Choix Techniques](./DOCUMENTATION/CAHIER_DES_CHARGES.md)**
 - **[Dossier Technique d'Architecture](./DOCUMENTATION/TECHNICAL_DOSSIER.md)**
