@@ -5,7 +5,7 @@
 **Chargé de cours :** M. Yolan FERY  
 **Année académique :** 2026-2027  
 **Rythme :** deux séances par semaine, le mardi en autonomie (recherche et développement) et le jeudi en cours (intégration)  
-**Période couverte :** septembre 2026 au 12 novembre 2026
+**Période couverte :** septembre 2026 au 30 décembre 2026
 
 ---
 
@@ -99,3 +99,12 @@ Objectif : coller aux consignes d'architecture distribuée, c'est-à-dire deux m
 - Ajout d'un écran d'avertissement pédagogique en FR, NL et EN avant l'accès au site de démonstration (`v1.1.0`).
 - HTTPS automatique avec Caddy 2 et Let's Encrypt sur `https://studentgo.16.171.182.89.sslip.io`, avec redirection HTTP vers HTTPS et ouverture du port 443 dans le Security Group.
 - J'ai retiré l'estimateur de trajet campus et son filtre : je préfère ne garder que des fonctionnalités vérifiées, sans estimation approximative. Le calculateur Dimona 650h est maintenant accessible directement dans la barre de navigation.
+
+---
+
+## Semaine 11 : retrait du calculateur de trajet, nouveaux filtres et releases v1.2.0 / v1.3.0
+
+**30 décembre 2026.** Deux nouvelles versions publiées via release-please.
+
+- **v1.2.0** : suppression complète du planificateur de trajet et du filtre de trajet sur le tableau des offres.
+- **v1.3.0** : filtre de langues à choix multiple, filtre par villes universitaires belges et quatre modes de tri. J'ai adapté les tests Vitest (domain.test.ts) et mis à jour la documentation (README, cahier des charges, analyse de sécurité) ainsi que l'URL HTTPS publique.
