@@ -158,4 +158,57 @@ class AuthServiceIntegrationTest {
         mockMvc.perform(get("/api/auth/admin/verify").header("Authorization", "Bearer " + token))
             .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void loginEndpointsEnforcePerIpRateLimit() throws Exception {
+        String attackerIpHeader = "198.51.100.77, 172.18.0.2";
+        String badCredentials = """
+            {"username":"testadmin","password":"wrong-password"}
+            """;
+
+        for (int attempt = 1; attempt <= 10; attempt++) {
+            mockMvc.perform(post("/api/auth/admin/login")
+                    .header("X-Forwarded-For", attackerIpHeader)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(badCredentials))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("X-RateLimit-Limit", "10"))
+                .andExpect(header().string("X-RateLimit-Remaining", String.valueOf(10 - attempt)));
+        }
+
+        // 11th attempt from same IP is rejected with 429 Too Many Requests + Retry-After
+        mockMvc.perform(post("/api/auth/admin/login")
+                .header("X-Forwarded-For", attackerIpHeader)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(badCredentials))
+            .andExpect(status().isTooManyRequests())
+            .andExpect(header().exists("Retry-After"))
+            .andExpect(header().string("X-RateLimit-Limit", "10"))
+            .andExpect(header().string("X-RateLimit-Remaining", "0"))
+            .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+            .andExpect(jsonPath("$.error", containsString("Trop de tentatives")));
+
+        // Rate limit applies across all login routes for that IP
+        mockMvc.perform(post("/api/auth/students/login")
+                .header("X-Forwarded-For", attackerIpHeader)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"nobody@student.ulb.be","password":"wrong"}
+                    """))
+            .andExpect(status().isTooManyRequests())
+            .andExpect(header().exists("Retry-After"));
+
+        // Non-login endpoints remain accessible from the same IP
+        mockMvc.perform(get("/api/auth/health")
+                .header("X-Forwarded-For", attackerIpHeader))
+            .andExpect(status().isOk());
+
+        // Another client IP is unaffected
+        mockMvc.perform(post("/api/auth/admin/login")
+                .header("X-Forwarded-For", "198.51.100.78")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(badCredentials))
+            .andExpect(status().isUnauthorized())
+            .andExpect(header().string("X-RateLimit-Remaining", "9"));
+    }
 }

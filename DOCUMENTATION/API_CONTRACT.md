@@ -13,10 +13,10 @@ Les trois composants (`frontend`, `auth-service`, `jobs-service`) communiquent e
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/auth/health` | Public | Santé du service et connexion SQL | `200`, `500` |
 | `POST` | `/api/auth/students/register` | Public | Création d'un compte étudiant (BCrypt) | `201`, `400`, `409` |
-| `POST` | `/api/auth/students/login` | Public | Connexion étudiant (`students` uniquement) | `200`, `400`, `401` |
+| `POST` | `/api/auth/students/login` | Public | Connexion étudiant (`students` uniquement, limité à 10 req/min/IP) | `200`, `400`, `401`, `429` |
 | `POST` | `/api/auth/enterprises/register` | Public | Création d'un compte entreprise (validation TVA belge 10 chiffres) | `201`, `400`, `409` |
-| `POST` | `/api/auth/enterprises/login` | Public | Connexion entreprise (`enterprises` uniquement) | `200`, `400`, `401` |
-| `POST` | `/api/auth/admin/login` | Public | Authentification Super Admin -> émet un jeton Bearer 256 bits | `200`, `400`, `401` |
+| `POST` | `/api/auth/enterprises/login` | Public | Connexion entreprise (`enterprises` uniquement, limité à 10 req/min/IP) | `200`, `400`, `401`, `429` |
+| `POST` | `/api/auth/admin/login` | Public | Authentification Super Admin -> émet un jeton Bearer 256 bits (limité à 10 req/min/IP) | `200`, `400`, `401`, `429` |
 | `POST` | `/api/auth/admin/logout` | Admin | Révoque immédiatement la session Bearer | `200` |
 | `GET` | `/api/auth/admin/me` | Admin | Profil de l'administrateur courant | `200`, `401` |
 | `GET` | `/api/auth/admin/verify` | Inter-service | Vérification de jeton appelée en HTTP par `jobs-service` | `200`, `401` |

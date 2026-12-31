@@ -60,7 +60,7 @@ Ouvrez ensuite **http://localhost**.
 ## Exécution des Tests Automatisés
 
 ```bash
-# Tests unitaires & d'intégration JUnit 5 — auth-service (7 tests, H2 + Flyway)
+# Tests unitaires & d'intégration JUnit 5 — auth-service (13 tests, H2 + Flyway)
 cd services/auth-service && ./mvnw test
 
 # Tests unitaires & d'intégration JUnit 5 — jobs-service (14 tests, H2 + Flyway)

@@ -2,6 +2,7 @@ package be.studentgo.auth.web;
 
 import be.studentgo.auth.dto.AuthDtos.ErrorResponse;
 import be.studentgo.auth.service.ApiException;
+import be.studentgo.auth.service.RateLimitExceededException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleRateLimitExceeded(RateLimitExceededException ex) {
+        return ResponseEntity.status(ex.getStatus())
+            .header("Retry-After", String.valueOf(ex.getRetryAfterSeconds()))
+            .body(new ErrorResponse(ex.getMessage()));
+    }
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ErrorResponse> handleApiException(ApiException ex) {
