@@ -5,15 +5,15 @@ import { AdminConsole } from './components/AdminConsole';
 import { EnterprisePortal } from './components/EnterprisePortal';
 import { JobsView } from './components/JobsView';
 import {
-  AdminJobModal,
-  AdminLoginModal,
-  AdminResetPasswordModal,
-  AlertModal,
-  AuthModal,
-  JobDetailModal,
-  LegalModal,
-  StudyDisclaimerModal
-} from './components/Modals';
+  AcademicDisclaimerModal,
+  AccountAuthModal,
+  AdminJobEditorModal,
+  AdminPasswordResetModal,
+  AdminSignInModal,
+  JobAlertSubscriptionModal,
+  JobDetailsAndApplyModal,
+  LegalInfoModal
+} from './components/modals';
 import { Navbar } from './components/Navbar';
 import {
   AboutView,
@@ -476,7 +476,7 @@ export function App() {
       </footer>
 
       {showStudyDisclaimer && (
-        <StudyDisclaimerModal
+        <AcademicDisclaimerModal
           lang={lang}
           onChangeLang={setLang}
           onAccept={() => {
@@ -512,10 +512,10 @@ export function App() {
       )}
 
       {modal.kind === 'job_detail' && (
-        <JobDetailModal t={t} job={modal.job} onClose={() => setModal({ kind: 'none' })} />
+        <JobDetailsAndApplyModal t={t} job={modal.job} onClose={() => setModal({ kind: 'none' })} />
       )}
       {modal.kind === 'alert' && (
-        <AlertModal
+        <JobAlertSubscriptionModal
           t={t}
           selectedCity={selectedCities.join(', ')}
           selectedSector={selectedSector}
@@ -523,7 +523,7 @@ export function App() {
         />
       )}
       {modal.kind === 'auth' && (
-        <AuthModal
+        <AccountAuthModal
           t={t}
           initialMode={mode}
           onAuthenticated={(user, targetMode) => {
@@ -535,27 +535,27 @@ export function App() {
         />
       )}
       {modal.kind === 'admin_login' && (
-        <AdminLoginModal
+        <AdminSignInModal
           onAdminAuthenticated={handleAdminAuthenticated}
           onClose={() => setModal({ kind: 'none' })}
         />
       )}
       {modal.kind === 'admin_job' && (
-        <AdminJobModal
+        <AdminJobEditorModal
           existingJob={modal.job}
           onSave={handleAdminSaveJob}
           onClose={() => setModal({ kind: 'none' })}
         />
       )}
       {modal.kind === 'admin_reset_pass' && (
-        <AdminResetPasswordModal
+        <AdminPasswordResetModal
           accountType={modal.accountType}
           account={modal.account}
           onClose={() => setModal({ kind: 'none' })}
         />
       )}
       {modal.kind === 'legal' && (
-        <LegalModal initialTab={modal.tab} onClose={() => setModal({ kind: 'none' })} />
+        <LegalInfoModal initialTab={modal.tab} onClose={() => setModal({ kind: 'none' })} />
       )}
     </div>
   );
