@@ -39,3 +39,25 @@ Dans votre dépôt GitHub (*Settings → Secrets and variables → Actions*), aj
 1. Poussez vos commits au format Conventional Commits (`feat: ...`, `fix: ...`) sur la branche `main`.
 2. Le job `verify` exécute automatiquement les **27 tests JUnit 5**, les **tests Vitest**, la compilation TypeScript et le `docker build` des 3 images.
 3. Fusionnez la Pull Request ouverte automatiquement par **Release-Please** : GitHub Actions publie alors `studentgo-web:<v>`, `studentgo-auth:<v>` et `studentgo-jobs:<v>` et met automatiquement à jour la stack sur le serveur distant via `docker compose pull && docker compose up -d`.
+
+---
+
+## 5. Sauvegardes & Restauration MariaDB (Automatisées)
+
+Le dossier `docker/` (copié automatiquement sur le serveur par le workflow CI/CD) inclut deux scripts prêts à l'emploi pour sauvegarder et restaurer `studentgo_auth` et `studentgo_jobs` sans exposer le mot de passe root sur la ligne de commande :
+
+```bash
+# 1. Rendre les scripts exécutables une première fois sur le serveur
+chmod +x ~/docker/backup-db.sh ~/docker/restore-db.sh
+
+# 2. Tester une sauvegarde manuelle (stockée dans ~/backups/studentgo/ avec droits 600)
+~/docker/backup-db.sh
+
+# 3. Planifier une sauvegarde quotidienne à 03h00 UTC (rétention 14 jours par défaut)
+(crontab -l 2>/dev/null; echo "0 3 * * * /home/ubuntu/docker/backup-db.sh >> /home/ubuntu/backups/studentgo/backup.log 2>&1") | crontab -
+
+# 4. Restaurer une archive si nécessaire (demande confirmation explicite)
+~/docker/restore-db.sh ~/backups/studentgo/studentgo-db-YYYYMMDD-HHMMSS.sql.gz
+```
+
+*(Optionnel : configurez une copie hors-serveur vers un bucket S3 privé ou un autre poste via `scp` pour se prémunir contre la perte complète de l'instance EC2.)*

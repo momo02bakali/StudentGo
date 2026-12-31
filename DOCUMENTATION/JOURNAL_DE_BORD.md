@@ -5,7 +5,7 @@
 **Chargé de cours :** M. Yolan FERY  
 **Année académique :** 2026-2027  
 **Rythme :** deux séances par semaine, le mardi en autonomie (recherche et développement) et le jeudi en cours (intégration)  
-**Période couverte :** septembre 2026 au 30 décembre 2026
+**Période couverte :** septembre 2026 au 31 décembre 2026
 
 ---
 
@@ -108,3 +108,9 @@ Objectif : coller aux consignes d'architecture distribuée, c'est-à-dire deux m
 
 - **v1.2.0** : suppression complète du planificateur de trajet et du filtre de trajet sur le tableau des offres.
 - **v1.3.0** : filtre de langues à choix multiple, filtre par villes universitaires belges et quatre modes de tri. J'ai adapté les tests Vitest (domain.test.ts) et mis à jour la documentation (README, cahier des charges, analyse de sécurité) ainsi que l'URL HTTPS publique.
+
+**31 décembre 2026.** Passe de sécurisation, nettoyage et qualité avant la prochaine release :
+
+- **Limitation de débit sur les connexions (`auth-service`)** : ajout d'un limiteur par IP à fenêtre glissante (`LoginRateLimiter` + `LoginRateLimitInterceptor`, 10 tentatives / 60 s, HTTP `429` + `Retry-After`) avant le hachage BCrypt, avec 6 nouveaux tests JUnit 5 (13 tests au total dans `auth-service`).
+- **Nettoyage et découpage frontend** : suppression du code mort lié à l'ancien calculateur de trajet (traductions, CSS, champs inutilisés), découpage de l'ancien `Modals.tsx` en 9 composants dédiés sous `components/modals/` avec fermeture via Échap, extraction de `Footer` et `CookieConsentBanner`, et passage à 8 tests Vitest sur `domain.ts`.
+- **Accessibilité, SEO et sauvegardes** : lien d'évitement clavier, styles `:focus-visible`, attributs ARIA et balises Open Graph / meta description synchronisées avec la langue, ainsi que les scripts `docker/backup-db.sh` et `docker/restore-db.sh` pour automatiser les sauvegardes MariaDB sur EC2.
