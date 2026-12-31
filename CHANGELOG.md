@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.0](https://github.com/momo02bakali/StudentGo/compare/v1.3.0...v1.4.0) (2026-12-31)
+
+
+### Features
+
+* add per-IP login rate limiting in auth-service ([6990d02](https://github.com/momo02bakali/StudentGo/commit/6990d02bdfb0cc12a0c8f5511ab235488e6b6ab8))
+* improve accessibility and dynamic SEO metadata ([716b139](https://github.com/momo02bakali/StudentGo/commit/716b1399e6ef371e1c650be13bfd676c85adaa9c))
+
+
+### Bug Fixes
+
+* translate remaining nav/footer labels and associate form field labels ([0653fad](https://github.com/momo02bakali/StudentGo/commit/0653fad1eebff3ad53534c20a311e6ae3ceeb4c2))
+
 ## [1.3.0](https://github.com/momo02bakali/StudentGo/compare/v1.2.0...v1.3.0) (2026-12-30)
 
 
