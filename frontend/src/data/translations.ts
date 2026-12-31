@@ -4,6 +4,7 @@ export const translations: Record<Language, Record<string, string>> = {
   "FR": {
     "brandName": "StudentGo",
     "mainNavigation": "Navigation principale",
+    "skipToContent": "Aller au contenu principal",
     "pageTitle": "StudentGo — Jobs étudiants en Belgique",
     "pageDescription": "Trouvez des jobs étudiants en Belgique et explorez des outils utiles pour votre recherche.",
     "demoListingsNotice": "Exemples de démonstration : ces annonces ne sont pas des offres d’emploi actuelles.",
@@ -120,6 +121,7 @@ export const translations: Record<Language, Record<string, string>> = {
   "NL": {
     "brandName": "StudentGo",
     "mainNavigation": "Hoofdnavigatie",
+    "skipToContent": "Ga naar hoofdinhoud",
     "pageTitle": "StudentGo — Studentenjobs in België",
     "pageDescription": "Vind studentenjobs in België en gebruik handige tools voor je zoektocht.",
     "demoListingsNotice": "Demo voorbeelden: deze vacatures zijn geen actuele jobaanbiedingen.",
@@ -236,6 +238,7 @@ export const translations: Record<Language, Record<string, string>> = {
   "EN": {
     "brandName": "StudentGo",
     "mainNavigation": "Main navigation",
+    "skipToContent": "Skip to main content",
     "pageTitle": "StudentGo — Student Jobs in Belgium",
     "pageDescription": "Find student jobs in Belgium and explore useful tools for your search.",
     "demoListingsNotice": "Demo examples: these listings are not current job openings.",

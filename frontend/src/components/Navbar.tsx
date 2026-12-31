@@ -125,31 +125,35 @@ export function Navbar({
                   type="button"
                   onClick={() => onSelectTab('jobs')}
                   className={`capsule-item ${activeTab === 'jobs' ? 'active' : ''}`}
+                  aria-current={activeTab === 'jobs' ? 'page' : undefined}
                 >
-                  💼 <span>{t.navJobs}</span>
+                  <span aria-hidden="true">💼</span> <span>{t.navJobs}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onSelectTab('dimona')}
                   className={`capsule-item ${activeTab === 'dimona' ? 'active' : ''}`}
+                  aria-current={activeTab === 'dimona' ? 'page' : undefined}
                 >
-                  ⏱️ <span>{t.navDimona}</span>
+                  <span aria-hidden="true">⏱️</span> <span>{t.navDimona}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onSelectTab('about')}
                   className={`capsule-item ${activeTab === 'about' ? 'active' : ''}`}
+                  aria-current={activeTab === 'about' ? 'page' : undefined}
                 >
-                  ℹ️ À propos
+                  <span aria-hidden="true">ℹ️</span> À propos
                 </button>
                 <button
                   type="button"
                   onClick={() => onSelectTab('contact')}
                   className={`capsule-item ${activeTab === 'contact' ? 'active' : ''}`}
+                  aria-current={activeTab === 'contact' ? 'page' : undefined}
                 >
-                  ✉️ Contact
+                  <span aria-hidden="true">✉️</span> Contact
                 </button>
               </div>
             )}
@@ -162,8 +166,9 @@ export function Navbar({
                   className="action-icon-btn"
                   title="Jobs sauvegardés"
                   aria-label="Jobs sauvegardés"
+                  aria-pressed={activeTab === 'saved'}
                 >
-                  <span>{savedCount > 0 ? '❤️' : '🤍'}</span>
+                  <span aria-hidden="true">{savedCount > 0 ? '❤️' : '🤍'}</span>
                   {savedCount > 0 && <span className="badge-count">{savedCount}</span>}
                 </button>
               )}

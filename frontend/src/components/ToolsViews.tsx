@@ -9,9 +9,9 @@ export function DimonaCalculatorView({ t }: { t: Record<string, string> }) {
     <section className="container tool-page">
       <div className="tool-box-card">
         <div className="tool-head">
-          <div className="tool-icon">⏱️</div>
+          <div className="tool-icon" aria-hidden="true">⏱️</div>
           <div>
-            <h2>{t.calcTitle}</h2>
+            <h1>{t.calcTitle}</h1>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>{t.calcSubtitle}</p>
           </div>
         </div>
@@ -45,7 +45,14 @@ export function DimonaCalculatorView({ t }: { t: Record<string, string> }) {
                   {quota.loggedHours}h / 650h ({quota.percentageUsed}%)
                 </span>
               </div>
-              <div className="progress-bar-bg">
+              <div
+                className="progress-bar-bg"
+                role="progressbar"
+                aria-label={t.calcTitle}
+                aria-valuemin={0}
+                aria-valuemax={650}
+                aria-valuenow={quota.loggedHours}
+              >
                 <div
                   className="progress-bar-fill"
                   style={{
@@ -60,8 +67,8 @@ export function DimonaCalculatorView({ t }: { t: Record<string, string> }) {
             </div>
 
             {quota.isExceeded && (
-              <div className="stat-panel warn" style={{ marginTop: '1.25rem', fontSize: '0.88rem' }}>
-                ⚠️ <span>{t.legalLimitWarning}</span>
+              <div className="stat-panel warn" role="alert" style={{ marginTop: '1.25rem', fontSize: '0.88rem' }}>
+                <span aria-hidden="true">⚠️</span> <span>{t.legalLimitWarning}</span>
               </div>
             )}
           </div>

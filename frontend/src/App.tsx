@@ -103,11 +103,23 @@ export function App() {
 
   const t = translations[lang] ?? translations.FR;
 
-  // Synchronize the <html lang> attribute and document title when the user switches language.
+  // Synchronize <html lang>, document title, and SEO meta description when the user switches language.
   useEffect(() => {
     document.documentElement.lang = lang.toLowerCase();
     document.title = t.pageTitle;
-  }, [lang, t.pageTitle]);
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && t.pageDescription) {
+      metaDesc.setAttribute('content', t.pageDescription);
+    }
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) {
+      ogTitle.setAttribute('content', t.pageTitle);
+    }
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc && t.pageDescription) {
+      ogDesc.setAttribute('content', t.pageDescription);
+    }
+  }, [lang, t.pageTitle, t.pageDescription]);
 
   /**
    * Loads privileged dashboard datasets in parallel across both microservices
@@ -289,6 +301,9 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <a href="#main-content" className="skip-link">
+        {t.skipToContent || 'Aller au contenu principal'}
+      </a>
       <Navbar
         t={t}
         lang={lang}
@@ -335,7 +350,7 @@ export function App() {
         onLogoutAdmin={handleAdminLogout}
       />
 
-      <main style={{ flex: 1 }}>
+      <main id="main-content" tabIndex={-1} style={{ flex: 1 }}>
         {mode === 'enterprise' && !isAdmin ? (
           <EnterprisePortal
             t={t}

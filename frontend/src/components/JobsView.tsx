@@ -144,20 +144,22 @@ export function JobsView({
           >
             <div className="search-grid">
               <div className="input-wrapper">
-                <span className="input-icon">🔍</span>
+                <span className="input-icon" aria-hidden="true">🔍</span>
                 <input
                   type="text"
                   className="custom-input"
                   value={searchTerm}
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder={t.searchPlaceholder}
+                  aria-label={t.searchPlaceholder}
                 />
               </div>
               <div className="input-wrapper">
-                <span className="input-icon">📍</span>
+                <span className="input-icon" aria-hidden="true">📍</span>
                 <select
                   className="custom-select"
                   value={heroCitySelectValue}
+                  aria-label={t.allCities}
                   onChange={(e) => {
                     const val = e.target.value;
                     if (val === '') {
@@ -181,10 +183,11 @@ export function JobsView({
                 </select>
               </div>
               <div className="input-wrapper">
-                <span className="input-icon">🏷️</span>
+                <span className="input-icon" aria-hidden="true">🏷️</span>
                 <select
                   className="custom-select"
                   value={selectedSector}
+                  aria-label={t.allSectors}
                   onChange={(e) => onSectorChange(e.target.value)}
                 >
                   <option value="">{t.allSectors}</option>
@@ -201,18 +204,22 @@ export function JobsView({
             </div>
           </form>
 
-          <div className="city-pills">
+          <div className="city-pills" role="group" aria-label={t.popularCities}>
             <span className="pills-label">{t.popularCities}</span>
-            {BELGIAN_UNIVERSITY_CITIES.map((c) => (
-              <button
-                key={c.value}
-                type="button"
-                className={`pill-btn ${selectedCities.includes(c.value) ? 'active' : ''}`}
-                onClick={() => toggleHeroCity(c.value)}
-              >
-                {c.label}
-              </button>
-            ))}
+            {BELGIAN_UNIVERSITY_CITIES.map((c) => {
+              const active = selectedCities.includes(c.value);
+              return (
+                <button
+                  key={c.value}
+                  type="button"
+                  className={`pill-btn ${active ? 'active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => toggleHeroCity(c.value)}
+                >
+                  {c.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -310,7 +317,7 @@ export function JobsView({
 
         <div>
           <div className="jobs-header">
-            <div className="jobs-count">
+            <div className="jobs-count" aria-live="polite">
               {activeTab === 'saved' ? (
                 <span className="saved-title">
                   ❤️ {t.savedJobsHeader} ({filteredJobs.length})
@@ -430,8 +437,10 @@ export function JobsView({
                           className={`btn-secondary btn-icon ${isSaved ? 'heart-btn saved' : ''}`}
                           onClick={() => onToggleSave(job.id)}
                           title={isSaved ? t.unsaveJob : t.saveJob}
+                          aria-label={`${isSaved ? t.unsaveJob : t.saveJob} : ${job.title}`}
+                          aria-pressed={isSaved}
                         >
-                          {isSaved ? '❤️' : '🤍'}
+                          <span aria-hidden="true">{isSaved ? '❤️' : '🤍'}</span>
                         </button>
                         <button type="button" className="btn-secondary" onClick={() => onOpenJob(job)}>
                           <span>{t.viewDetails}</span>
