@@ -1,19 +1,38 @@
-import { useState } from 'react';
-import type { EnterpriseSubTab, JobLanguage, JobOffer, JobWritePayload } from '../types';
+import { useEffect, useState } from 'react';
+import type { EnterpriseSubTab, JobLanguage, JobOffer, JobWritePayload, UserSession } from '../types';
 import { BELGIAN_UNIVERSITY_CITIES, CONTRACT_TYPES, JOB_LANGUAGES, SECTORS } from '../utils/domain';
 
 interface EnterprisePortalProps {
   t: Record<string, string>;
   activeApprovedCount: number;
+  currentUser: UserSession | null;
+  onOpenSettings?: () => void;
   onSubmitJob: (payload: JobWritePayload) => Promise<JobOffer>;
 }
 
-export function EnterprisePortal({ t, activeApprovedCount, onSubmitJob }: EnterprisePortalProps) {
+export function EnterprisePortal({
+  t,
+  activeApprovedCount,
+  currentUser,
+  onOpenSettings,
+  onSubmitJob
+}: EnterprisePortalProps) {
+  const isConnectedEnterprise = currentUser?.role === 'enterprise';
   const [subTab, setSubTab] = useState<EnterpriseSubTab>('post_job');
   const [title, setTitle] = useState('');
-  const [employer, setEmployer] = useState('');
-  const [city, setCity] = useState('Brussels');
-  const [sector, setSector] = useState('Horeca');
+  const [employer, setEmployer] = useState(
+    isConnectedEnterprise ? (currentUser.companyName || currentUser.name || '') : ''
+  );
+  const [city, setCity] = useState(
+    isConnectedEnterprise && currentUser.city && BELGIAN_UNIVERSITY_CITIES.some((c) => c.value === currentUser.city)
+      ? currentUser.city
+      : 'Brussels'
+  );
+  const [sector, setSector] = useState(
+    isConnectedEnterprise && currentUser.sector && SECTORS.includes(currentUser.sector)
+      ? currentUser.sector
+      : 'Horeca'
+  );
   const [contractType, setContractType] = useState('Dimona 650h');
   const [wage, setWage] = useState('14.5');
   const [languages, setLanguages] = useState<JobLanguage[]>(['FR']);
@@ -21,6 +40,20 @@ export function EnterprisePortal({ t, activeApprovedCount, onSubmitJob }: Enterp
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (currentUser?.role === 'enterprise') {
+      if (currentUser.companyName || currentUser.name) {
+        setEmployer(currentUser.companyName || currentUser.name);
+      }
+      if (currentUser.city && BELGIAN_UNIVERSITY_CITIES.some((c) => c.value === currentUser.city)) {
+        setCity(currentUser.city);
+      }
+      if (currentUser.sector && SECTORS.includes(currentUser.sector)) {
+        setSector(currentUser.sector);
+      }
+    }
+  }, [currentUser]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,6 +142,37 @@ export function EnterprisePortal({ t, activeApprovedCount, onSubmitJob }: Enterp
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {isConnectedEnterprise && currentUser && (
+                <div
+                  className="stat-panel"
+                  style={{
+                    padding: '0.75rem 0.95rem',
+                    fontSize: '0.88rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
+                    flexWrap: 'wrap'
+                  }}
+                >
+                  <div>
+                    <span style={{ color: 'var(--accent-emerald)', fontWeight: 700 }}>✓ Entreprise connectée : </span>
+                    <strong>{currentUser.companyName || currentUser.name}</strong>
+                    {currentUser.vatNumber ? ` (${currentUser.vatNumber})` : ''}
+                    {currentUser.contactName ? ` • Contact : ${currentUser.contactName}` : ''}
+                  </div>
+                  {onOpenSettings && (
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ height: '30px', padding: '0 0.65rem', fontSize: '0.78rem' }}
+                      onClick={onOpenSettings}
+                    >
+                      ⚙️ Paramètres
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="form-row-2">
                 <div>
                   <label className="form-label" htmlFor="ent-title">

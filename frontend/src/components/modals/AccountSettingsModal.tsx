@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { authClient } from '../../api/authClient';
 import type { UserSession } from '../../types';
-import { CAMPUSES, SECTORS } from '../../utils/domain';
+import { BELGIAN_UNIVERSITY_CITIES, CAMPUSES, SECTORS } from '../../utils/domain';
 import { ModalDialog } from './ModalDialog';
 
 type SettingsTab = 'profile' | 'password' | 'danger';
@@ -22,11 +22,16 @@ export function AccountSettingsModal({
 
   // Profile fields
   const [name, setName] = useState(user.name ?? '');
+  const [birthDate, setBirthDate] = useState(user.birthDate ?? '');
   const [university, setUniversity] = useState(user.university || CAMPUSES[0].name);
   const [dimonaHours, setDimonaHours] = useState(String(user.dimonaHoursLogged ?? 0));
   const [cvFilename, setCvFilename] = useState(user.cvFilename ?? '');
   const [companyName, setCompanyName] = useState(user.companyName ?? user.name ?? '');
   const [sector, setSector] = useState(user.sector || 'Horeca');
+  const [contactName, setContactName] = useState(user.contactName ?? '');
+  const [phone, setPhone] = useState(user.phone ?? '');
+  const [city, setCity] = useState(user.city || 'Brussels');
+  const [website, setWebsite] = useState(user.website ?? '');
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileMsg, setProfileMsg] = useState<string | null>(null);
   const [profileErr, setProfileErr] = useState<string | null>(null);
@@ -53,13 +58,18 @@ export function AccountSettingsModal({
       const updated = isStudent
         ? await authClient.updateAccountProfile({
             name: name.trim(),
+            birthDate: birthDate || null,
             university,
             dimonaHoursLogged: Math.max(0, Math.min(1000, Number(dimonaHours) || 0)),
             cvFilename: cvFilename.trim()
           })
         : await authClient.updateAccountProfile({
             companyName: companyName.trim(),
-            sector
+            sector,
+            contactName: contactName.trim(),
+            phone: phone.trim(),
+            city,
+            website: website.trim()
           });
       onUserUpdated(updated);
       setProfileMsg('Paramètres enregistrés dans votre compte.');
@@ -160,18 +170,32 @@ export function AccountSettingsModal({
         <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
           {isStudent ? (
             <>
-              <div>
-                <label className="form-label" htmlFor="settings-name">Nom complet *</label>
-                <input
-                  id="settings-name"
-                  name="name"
-                  type="text"
-                  required
-                  minLength={2}
-                  className="custom-input no-icon"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
+              <div className="form-row-2">
+                <div>
+                  <label className="form-label" htmlFor="settings-name">Nom complet *</label>
+                  <input
+                    id="settings-name"
+                    name="name"
+                    type="text"
+                    required
+                    minLength={2}
+                    className="custom-input no-icon"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="settings-birthdate">Date de naissance</label>
+                  <input
+                    id="settings-birthdate"
+                    name="birthDate"
+                    type="date"
+                    autoComplete="bday"
+                    className="custom-input no-icon"
+                    value={birthDate}
+                    onChange={(e) => setBirthDate(e.target.value)}
+                  />
+                </div>
               </div>
 
               <div className="form-row-2">
@@ -252,18 +276,62 @@ export function AccountSettingsModal({
             </>
           ) : (
             <>
-              <div>
-                <label className="form-label" htmlFor="settings-company">Nom de l'entreprise *</label>
-                <input
-                  id="settings-company"
-                  name="companyName"
-                  type="text"
-                  required
-                  minLength={2}
-                  className="custom-input no-icon"
-                  value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
-                />
+              <div className="form-row-2">
+                <div>
+                  <label className="form-label" htmlFor="settings-company">Nom de l'entreprise *</label>
+                  <input
+                    id="settings-company"
+                    name="companyName"
+                    type="text"
+                    required
+                    minLength={2}
+                    className="custom-input no-icon"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="settings-contact-name">Contact RH / Responsable</label>
+                  <input
+                    id="settings-contact-name"
+                    name="contactName"
+                    type="text"
+                    className="custom-input no-icon"
+                    value={contactName}
+                    onChange={(e) => setContactName(e.target.value)}
+                    placeholder="Sophie Laurent"
+                  />
+                </div>
+              </div>
+              <div className="form-row-2">
+                <div>
+                  <label className="form-label" htmlFor="settings-phone">Téléphone</label>
+                  <input
+                    id="settings-phone"
+                    name="phone"
+                    type="tel"
+                    className="custom-input no-icon"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+32 2 123 45 67"
+                  />
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="settings-city">Ville (Belgique)</label>
+                  <select
+                    id="settings-city"
+                    name="city"
+                    className="custom-select no-icon"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                  >
+                    {BELGIAN_UNIVERSITY_CITIES.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <div className="form-row-2">
                 <div>
@@ -292,6 +360,18 @@ export function AccountSettingsModal({
                     value={user.vatNumber || ''}
                   />
                 </div>
+              </div>
+              <div>
+                <label className="form-label" htmlFor="settings-website">Site web (optionnel)</label>
+                <input
+                  id="settings-website"
+                  name="website"
+                  type="url"
+                  className="custom-input no-icon"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  placeholder="https://votre-entreprise.be"
+                />
               </div>
             </>
           )}

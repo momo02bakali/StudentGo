@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -35,6 +36,9 @@ public class Student {
     @Column(name = "cv_filename", length = 255)
     private String cvFilename;
 
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -58,5 +62,7 @@ public class Student {
     public void setDimonaHoursLogged(int dimonaHoursLogged) { this.dimonaHoursLogged = dimonaHoursLogged; }
     public String getCvFilename() { return cvFilename; }
     public void setCvFilename(String cvFilename) { this.cvFilename = cvFilename; }
+    public LocalDate getBirthDate() { return birthDate; }
+    public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

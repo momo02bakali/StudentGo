@@ -103,6 +103,7 @@ export const authClient = {
     email: string;
     password: string;
     university: string;
+    birthDate?: string;
   }): Promise<UserSession> {
     if (!input.name.trim() || input.name.trim().length < 2) {
       throw new Error('Le nom complet doit contenir au moins 2 caractères.');
@@ -115,7 +116,7 @@ export const authClient = {
     }
     const data = await authFetch<{ success: boolean; user: UserSession; token?: string }>('/students/register', {
       method: 'POST',
-      body: input
+      body: { ...input, birthDate: input.birthDate || null }
     });
     if (data.token) setUserToken(data.token);
     return data.user;
@@ -139,6 +140,10 @@ export const authClient = {
     password: string;
     vatNumber: string;
     sector?: string;
+    contactName?: string;
+    phone?: string;
+    city?: string;
+    website?: string;
   }): Promise<UserSession> {
     if (!input.companyName.trim() || input.companyName.trim().length < 2) {
       throw new Error("Le nom de l'entreprise est requis.");
@@ -198,8 +203,13 @@ export const authClient = {
     university?: string;
     dimonaHoursLogged?: number;
     cvFilename?: string;
+    birthDate?: string | null;
     companyName?: string;
     sector?: string;
+    contactName?: string;
+    phone?: string;
+    city?: string;
+    website?: string;
   }): Promise<UserSession> {
     const data = await authFetch<{ success: boolean; user: UserSession }>('/account/profile', {
       method: 'PUT',

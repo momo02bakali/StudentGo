@@ -295,4 +295,65 @@ class AuthServiceIntegrationTest {
         mockMvc.perform(get("/api/auth/account/me").header("Authorization", "Bearer " + token))
             .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void studentBirthDateValidationAndEnterpriseProfileDetailsWork() throws Exception {
+        // Underage student (< 15 years old) rejected with 400
+        mockMvc.perform(post("/api/auth/students/register")
+                .header("X-Forwarded-For", "198.51.100.91")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Young Kid","email":"kid@student.ulb.be","password":"secret123","university":"ULB Solbosch","birthDate":"2020-05-10"}
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error", containsString("15 ans")));
+
+        // Valid student birthDate persists on register & profile update
+        MvcResult stuRes = mockMvc.perform(post("/api/auth/students/register")
+                .header("X-Forwarded-For", "198.51.100.91")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Emma Dubois","email":"emma.bday@student.unamur.be","password":"secret123","university":"UNamur","birthDate":"2004-06-15"}
+                    """))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.user.birthDate").value("2004-06-15"))
+            .andReturn();
+        String stuToken = objectMapper.readTree(stuRes.getResponse().getContentAsString()).get("token").asText();
+
+        mockMvc.perform(put("/api/auth/account/profile")
+                .header("Authorization", "Bearer " + stuToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"birthDate":"2003-09-20"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.user.birthDate").value("2003-09-20"));
+
+        // Enterprise registers with contactName, phone, city, website and updates them
+        MvcResult entRes = mockMvc.perform(post("/api/auth/enterprises/register")
+                .header("X-Forwarded-For", "198.51.100.92")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"companyName":"Brasserie Royale SA","email":"rh@brasserieroyale.be","password":"secret123","vatNumber":"BE 0842.193.582","sector":"Horeca","contactName":"Sophie Laurent","phone":"+32 2 555 01 99","city":"Brussels","website":"https://brasserieroyale.be"}
+                    """))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.user.contactName").value("Sophie Laurent"))
+            .andExpect(jsonPath("$.user.phone").value("+32 2 555 01 99"))
+            .andExpect(jsonPath("$.user.city").value("Brussels"))
+            .andExpect(jsonPath("$.user.website").value("https://brasserieroyale.be"))
+            .andReturn();
+        String entToken = objectMapper.readTree(entRes.getResponse().getContentAsString()).get("token").asText();
+
+        mockMvc.perform(put("/api/auth/account/profile")
+                .header("Authorization", "Bearer " + entToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"contactName":"Marc Vermeulen","phone":"+32 81 12 34 56","city":"Namur","website":"https://royale-namur.be"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.user.contactName").value("Marc Vermeulen"))
+            .andExpect(jsonPath("$.user.phone").value("+32 81 12 34 56"))
+            .andExpect(jsonPath("$.user.city").value("Namur"))
+            .andExpect(jsonPath("$.user.website").value("https://royale-namur.be"));
+    }
 }

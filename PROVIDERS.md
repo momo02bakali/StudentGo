@@ -37,7 +37,7 @@ Dans votre dépôt GitHub (*Settings → Secrets and variables → Actions*), aj
 ## 4. Déclencher une Release Versionnée (Release-Please)
 
 1. Poussez vos commits au format Conventional Commits (`feat: ...`, `fix: ...`) sur la branche `main`.
-2. Le job `verify` exécute automatiquement les **29 tests JUnit 5**, les **tests Vitest**, la compilation TypeScript et le `docker build` des 3 images.
+2. Le job `verify` exécute automatiquement les **30 tests JUnit 5**, les **tests Vitest**, la compilation TypeScript et le `docker build` des 3 images.
 3. Fusionnez la Pull Request ouverte automatiquement par **Release-Please** : GitHub Actions publie alors `studentgo-web:<v>`, `studentgo-auth:<v>` et `studentgo-jobs:<v>` et met automatiquement à jour la stack sur le serveur distant via `docker compose pull && docker compose up -d`.
 
 ---

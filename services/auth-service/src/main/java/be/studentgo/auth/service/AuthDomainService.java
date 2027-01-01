@@ -12,6 +12,8 @@ import be.studentgo.auth.dto.AuthDtos.UpdateAccountProfileRequest;
 import be.studentgo.auth.dto.AuthDtos.UserProfileResponse;
 import be.studentgo.auth.repository.EnterpriseRepository;
 import be.studentgo.auth.repository.StudentRepository;
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -55,12 +57,17 @@ public class AuthDomainService {
             throw new ApiException(HttpStatus.CONFLICT, "Un compte étudiant existe déjà avec cet e-mail.");
         }
 
+        if (req.birthDate() != null) {
+            validateBirthDate(req.birthDate());
+        }
+
         Student student = new Student();
         student.setFullName(req.name().trim());
         student.setEmail(email);
         student.setPasswordHash(passwordEncoder.encode(req.password()));
         student.setUniversity(req.university() != null && !req.university().isBlank() ? req.university().trim() : DEFAULT_UNIVERSITY);
         student.setDimonaHoursLogged(0);
+        student.setBirthDate(req.birthDate());
 
         Student saved = studentRepository.save(student);
         return toStudentProfile(saved);
@@ -106,6 +113,10 @@ public class AuthDomainService {
         enterprise.setPasswordHash(passwordEncoder.encode(req.password()));
         enterprise.setVatNumber(vat);
         enterprise.setSector(sector);
+        enterprise.setContactName(cleanOptional(req.contactName()));
+        enterprise.setPhone(cleanOptional(req.phone()));
+        enterprise.setCity(cleanOptional(req.city()));
+        enterprise.setWebsite(cleanOptional(req.website()));
         enterprise.setVerified(true);
 
         Enterprise saved = enterpriseRepository.save(enterprise);
@@ -133,6 +144,8 @@ public class AuthDomainService {
                 s.getEmail(),
                 s.getUniversity(),
                 s.getDimonaHoursLogged(),
+                s.getBirthDate(),
+                s.getCvFilename(),
                 PASSWORD_STATUS,
                 s.getCreatedAt()
             ))
@@ -148,6 +161,10 @@ public class AuthDomainService {
                 e.getEmail(),
                 e.getVatNumber(),
                 e.getSector(),
+                e.getContactName(),
+                e.getPhone(),
+                e.getCity(),
+                e.getWebsite(),
                 e.isVerified(),
                 PASSWORD_STATUS,
                 e.getCreatedAt()
@@ -232,6 +249,10 @@ public class AuthDomainService {
                 String cleanCv = req.cvFilename().trim();
                 student.setCvFilename(cleanCv.isEmpty() ? null : cleanCv);
             }
+            if (req.birthDate() != null) {
+                validateBirthDate(req.birthDate());
+                student.setBirthDate(req.birthDate());
+            }
             return toStudentProfile(studentRepository.save(student));
         }
         if ("enterprise".equals(accountType)) {
@@ -246,6 +267,18 @@ public class AuthDomainService {
                     throw new ApiException(HttpStatus.BAD_REQUEST, "Secteur non reconnu.");
                 }
                 enterprise.setSector(cleanSector);
+            }
+            if (req.contactName() != null) {
+                enterprise.setContactName(cleanOptional(req.contactName()));
+            }
+            if (req.phone() != null) {
+                enterprise.setPhone(cleanOptional(req.phone()));
+            }
+            if (req.city() != null) {
+                enterprise.setCity(cleanOptional(req.city()));
+            }
+            if (req.website() != null) {
+                enterprise.setWebsite(cleanOptional(req.website()));
             }
             return toEnterpriseProfile(enterpriseRepository.save(enterprise));
         }
@@ -302,6 +335,29 @@ public class AuthDomainService {
         throw new ApiException(HttpStatus.BAD_REQUEST, "Type de compte invalide.");
     }
 
+    private void validateBirthDate(LocalDate birthDate) {
+        LocalDate today = LocalDate.now();
+        if (birthDate.isAfter(today)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "La date de naissance ne peut pas être dans le futur.");
+        }
+        int age = Period.between(birthDate, today).getYears();
+        if (age < 15) {
+            throw new ApiException(
+                HttpStatus.BAD_REQUEST,
+                "L'âge minimum légal pour un job étudiant en Belgique est de 15 ans."
+            );
+        }
+        if (age > 80) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Date de naissance invalide.");
+        }
+    }
+
+    private String cleanOptional(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     private UserProfileResponse toStudentProfile(Student s) {
         return new UserProfileResponse(
             s.getId(),
@@ -314,7 +370,12 @@ public class AuthDomainService {
             null,
             null,
             null,
-            s.getCvFilename()
+            s.getCvFilename(),
+            s.getBirthDate(),
+            null,
+            null,
+            null,
+            null
         );
     }
 
@@ -330,7 +391,12 @@ public class AuthDomainService {
             e.getVatNumber(),
             e.getSector(),
             e.isVerified(),
-            null
+            null,
+            null,
+            e.getContactName(),
+            e.getPhone(),
+            e.getCity(),
+            e.getWebsite()
         );
     }
 }

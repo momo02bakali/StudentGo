@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { authClient } from '../../api/authClient';
 import type { PortalMode, UserSession } from '../../types';
-import { CAMPUSES, SECTORS } from '../../utils/domain';
+import { BELGIAN_UNIVERSITY_CITIES, CAMPUSES, SECTORS } from '../../utils/domain';
 import { ModalDialog } from './ModalDialog';
 
 export function AccountAuthModal({
@@ -20,10 +20,14 @@ export function AccountAuthModal({
   const [role, setRole] = useState<PortalMode>(initialMode);
   const [isSignUp, setIsSignUp] = useState(false);
   const [name, setName] = useState('');
+  const [birthDate, setBirthDate] = useState('');
   const [university, setUniversity] = useState(CAMPUSES[0].name);
   const [companyName, setCompanyName] = useState('');
   const [vatNumber, setVatNumber] = useState('');
   const [sector, setSector] = useState('Horeca');
+  const [contactName, setContactName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('Brussels');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +62,10 @@ export function AccountAuthModal({
               email: idClean,
               password,
               vatNumber: vatNumber.trim(),
-              sector
+              sector,
+              contactName: contactName.trim(),
+              phone: phone.trim(),
+              city
             })
           : await authClient.loginEnterprise(idClean, password);
       } else {
@@ -67,7 +74,8 @@ export function AccountAuthModal({
               name: name.trim(),
               email: idClean,
               password,
-              university
+              university,
+              birthDate
             })
           : await authClient.loginStudent(idClean, password);
       }
@@ -126,20 +134,35 @@ export function AccountAuthModal({
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
         {isSignUp && role === 'student' && (
           <>
-            <div>
-              <label className="form-label" htmlFor="auth-name">{t.fullName} *</label>
-              <input
-                id="auth-name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                required
-                minLength={2}
-                className="custom-input no-icon"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Alexandre Mercier"
-              />
+            <div className="form-row-2">
+              <div>
+                <label className="form-label" htmlFor="auth-name">{t.fullName} *</label>
+                <input
+                  id="auth-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  className="custom-input no-icon"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Alexandre Mercier"
+                />
+              </div>
+              <div>
+                <label className="form-label" htmlFor="auth-birthdate">Date de naissance *</label>
+                <input
+                  id="auth-birthdate"
+                  name="birthDate"
+                  type="date"
+                  autoComplete="bday"
+                  required
+                  className="custom-input no-icon"
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                />
+              </div>
             </div>
             <div>
               <label className="form-label" htmlFor="auth-university">{t.universityCampus}</label>
@@ -162,20 +185,37 @@ export function AccountAuthModal({
 
         {isSignUp && role === 'enterprise' && (
           <>
-            <div>
-              <label className="form-label" htmlFor="auth-company">{t.companyName} *</label>
-              <input
-                id="auth-company"
-                name="companyName"
-                type="text"
-                autoComplete="organization"
-                required
-                minLength={2}
-                className="custom-input no-icon"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="Fnac Belgium SA"
-              />
+            <div className="form-row-2">
+              <div>
+                <label className="form-label" htmlFor="auth-company">{t.companyName} *</label>
+                <input
+                  id="auth-company"
+                  name="companyName"
+                  type="text"
+                  autoComplete="organization"
+                  required
+                  minLength={2}
+                  className="custom-input no-icon"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="Fnac Belgium SA"
+                />
+              </div>
+              <div>
+                <label className="form-label" htmlFor="auth-contact-name">Contact RH / Responsable *</label>
+                <input
+                  id="auth-contact-name"
+                  name="contactName"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  className="custom-input no-icon"
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                  placeholder="Sophie Laurent"
+                />
+              </div>
             </div>
             <div className="form-row-2">
               <div>
@@ -190,6 +230,38 @@ export function AccountAuthModal({
                   onChange={(e) => setVatNumber(e.target.value)}
                   placeholder="BE 0123.456.789"
                 />
+              </div>
+              <div>
+                <label className="form-label" htmlFor="auth-phone">Téléphone *</label>
+                <input
+                  id="auth-phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  className="custom-input no-icon"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+32 2 123 45 67"
+                />
+              </div>
+            </div>
+            <div className="form-row-2">
+              <div>
+                <label className="form-label" htmlFor="auth-city">Ville (Belgique)</label>
+                <select
+                  id="auth-city"
+                  name="city"
+                  className="custom-select no-icon"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                >
+                  {BELGIAN_UNIVERSITY_CITIES.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="form-label" htmlFor="auth-sector">Secteur</label>

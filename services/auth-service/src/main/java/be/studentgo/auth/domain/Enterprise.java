@@ -35,6 +35,18 @@ public class Enterprise {
     @Column(nullable = false)
     private boolean verified = true;
 
+    @Column(name = "contact_name", length = 150)
+    private String contactName;
+
+    @Column(length = 40)
+    private String phone;
+
+    @Column(length = 100)
+    private String city;
+
+    @Column(length = 255)
+    private String website;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -58,5 +70,13 @@ public class Enterprise {
     public void setSector(String sector) { this.sector = sector; }
     public boolean isVerified() { return verified; }
     public void setVerified(boolean verified) { this.verified = verified; }
+    public String getContactName() { return contactName; }
+    public void setContactName(String contactName) { this.contactName = contactName; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public String getWebsite() { return website; }
+    public void setWebsite(String website) { this.website = website; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

@@ -297,6 +297,10 @@ export function AdminConsole({
                       <span>
                         🏛️ TVA/BCE : <strong>{ent.vatNumber}</strong>
                       </span>
+                      {ent.contactName && <span>👤 {ent.contactName}</span>}
+                      {ent.phone && <span>📞 {ent.phone}</span>}
+                      {ent.city && <span>📍 {ent.city}</span>}
+                      {ent.website && <span>🌐 {ent.website}</span>}
                     </div>
                     <div
                       style={{
@@ -396,6 +400,8 @@ export function AdminConsole({
                         📧 <strong>{stu.email}</strong>
                       </span>
                       <span>🎓 {stu.university}</span>
+                      {stu.birthDate && <span>🎂 {stu.birthDate}</span>}
+                      {stu.cvFilename && <span>📄 {stu.cvFilename}</span>}
                     </div>
                     <div
                       style={{

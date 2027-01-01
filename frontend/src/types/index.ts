@@ -57,6 +57,11 @@ export interface UserSession {
   sector?: string | null;
   verified?: boolean | null;
   cvFilename?: string | null;
+  birthDate?: string | null;
+  contactName?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  website?: string | null;
 }
 
 export interface StudentAdminProfile {
@@ -65,6 +70,8 @@ export interface StudentAdminProfile {
   email: string;
   university: string;
   dimonaHoursLogged: number;
+  birthDate?: string | null;
+  cvFilename?: string | null;
   passwordStatus: string;
   createdAt: string;
 }
@@ -75,6 +82,10 @@ export interface EnterpriseAdminProfile {
   email: string;
   vatNumber: string;
   sector: string;
+  contactName?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  website?: string | null;
   verified: boolean;
   passwordStatus: string;
   createdAt: string;

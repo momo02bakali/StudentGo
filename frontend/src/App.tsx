@@ -401,6 +401,8 @@ export function App() {
           <EnterprisePortal
             t={t}
             activeApprovedCount={approvedCount}
+            currentUser={currentUser}
+            onOpenSettings={() => setModal({ kind: 'account_settings' })}
             onSubmitJob={async (payload) => {
               const created = await jobsClient.submitEnterpriseJob(payload);
               if (isAdmin) setJobs((prev) => [created, ...prev]);
