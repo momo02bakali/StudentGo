@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/momo02bakali/StudentGo/compare/v1.4.0...v1.5.0) (2027-01-01)
+
+
+### Features
+
+* persist contact form messages in jobs-service and add admin messages and alerts tabs ([e4a4959](https://github.com/momo02bakali/StudentGo/commit/e4a4959867e572004d53154fc858cd4f09d12209))
+
 ## [1.4.0](https://github.com/momo02bakali/StudentGo/compare/v1.3.0...v1.4.0) (2026-12-31)
 
 
