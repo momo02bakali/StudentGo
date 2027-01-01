@@ -2,7 +2,7 @@ export type Language = 'FR' | 'NL' | 'EN';
 export type JobLanguage = 'FR' | 'NL' | 'EN';
 export type PortalMode = 'student' | 'enterprise';
 export type ActiveTab = 'jobs' | 'saved' | 'dimona' | 'about' | 'contact' | 'admin';
-export type AdminSubTab = 'moderation' | 'enterprises' | 'students' | 'applications';
+export type AdminSubTab = 'moderation' | 'enterprises' | 'students' | 'applications' | 'messages' | 'alerts';
 export type AdminStatusFilter = 'all' | 'pending' | 'approved';
 export type EnterpriseSubTab = 'post_job' | 'pricing';
 export type SortOption = 'newest' | 'oldest' | 'pay_desc' | 'pay_asc';
@@ -89,6 +89,23 @@ export interface ApplicationAdminRecord {
   phone?: string | null;
   cvFilename?: string | null;
   status: string;
+  createdAt: string;
+}
+
+export interface ContactMessageAdminRecord {
+  id: string;
+  senderName: string;
+  senderEmail: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface AlertAdminRecord {
+  id: string;
+  email: string;
+  filtersJson: string;
+  active: boolean;
   createdAt: string;
 }
 

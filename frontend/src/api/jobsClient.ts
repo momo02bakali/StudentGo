@@ -1,4 +1,10 @@
-import type { ApplicationAdminRecord, JobOffer, JobWritePayload } from '../types';
+import type {
+  AlertAdminRecord,
+  ApplicationAdminRecord,
+  ContactMessageAdminRecord,
+  JobOffer,
+  JobWritePayload
+} from '../types';
 import { getAdminToken, setAdminToken } from './authClient';
 
 const JOBS_BASE_URL = (import.meta.env.VITE_JOBS_API_URL as string | undefined)?.replace(/\/+$/, '') || '/api/jobs';
@@ -74,12 +80,39 @@ export const jobsClient = {
     });
   },
 
+  async sendContactMessage(input: {
+    name: string;
+    email: string;
+    message: string;
+  }): Promise<{ success: boolean; id: string }> {
+    return await jobsFetch<{ success: boolean; id: string }>('/contact', {
+      method: 'POST',
+      body: input
+    });
+  },
+
   async listAllJobsAdmin(): Promise<JobOffer[]> {
     return await jobsFetch<JobOffer[]>('/admin/all', { auth: true });
   },
 
   async listApplicationsAdmin(): Promise<ApplicationAdminRecord[]> {
     return await jobsFetch<ApplicationAdminRecord[]>('/admin/applications', { auth: true });
+  },
+
+  async listContactMessagesAdmin(): Promise<ContactMessageAdminRecord[]> {
+    return await jobsFetch<ContactMessageAdminRecord[]>('/admin/contacts', { auth: true });
+  },
+
+  async deleteContactMessageAdmin(id: string): Promise<void> {
+    await jobsFetch(`/admin/contacts/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true });
+  },
+
+  async listAlertsAdmin(): Promise<AlertAdminRecord[]> {
+    return await jobsFetch<AlertAdminRecord[]>('/admin/alerts', { auth: true });
+  },
+
+  async deleteAlertAdmin(id: string): Promise<void> {
+    await jobsFetch(`/admin/alerts/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true });
   },
 
   async adminCreateJob(payload: JobWritePayload): Promise<JobOffer> {

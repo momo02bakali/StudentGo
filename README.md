@@ -63,7 +63,7 @@ Ouvrez ensuite **http://localhost**.
 # Tests unitaires & d'intégration JUnit 5 — auth-service (13 tests, H2 + Flyway)
 cd services/auth-service && ./mvnw test
 
-# Tests unitaires & d'intégration JUnit 5 — jobs-service (14 tests, H2 + Flyway)
+# Tests unitaires & d'intégration JUnit 5 — jobs-service (15 tests, H2 + Flyway)
 cd services/jobs-service && ./mvnw test
 
 # Vérification TypeScript stricte + Tests Vitest + Build — frontend

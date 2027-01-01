@@ -86,6 +86,29 @@ public final class JobsDtos {
         Map<String, Object> filters
     ) {}
 
+    public record AlertAdminView(
+        String id,
+        String email,
+        String filtersJson,
+        boolean active,
+        LocalDateTime createdAt
+    ) {}
+
+    public record ContactMessageRequest(
+        @NotBlank(message = "Le nom complet est requis.") @Size(min = 2, max = 255) String name,
+        @NotBlank(message = "L'adresse e-mail est requise.") @Email(message = "Format d'e-mail invalide.") String email,
+        @NotBlank(message = "Le message est requis.") @Size(min = 5, max = 5000, message = "Le message doit contenir au moins 5 caractères.") String message
+    ) {}
+
+    public record ContactMessageAdminView(
+        String id,
+        String senderName,
+        String senderEmail,
+        String message,
+        String status,
+        LocalDateTime createdAt
+    ) {}
+
     public record AdminIdentity(String username, String name) {}
 
     public record HealthResponse(String status, String service, String database) {}

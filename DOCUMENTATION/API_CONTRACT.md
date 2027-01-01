@@ -36,8 +36,13 @@ Les trois composants (`frontend`, `auth-service`, `jobs-service`) communiquent e
 | `POST` | `/api/jobs/submit` | Public | Soumission entreprise -> validation salaire `>= 10 €/h`, scoring anti-scam, `pending_moderation` | `201`, `400` |
 | `POST` | `/api/jobs/{jobId}/apply` | Public | Candidature étudiant (vérifie l'existence de `jobId`) | `201`, `400`, `404` |
 | `POST` | `/api/jobs/alerts` | Public | Abonnement aux alertes e-mail | `201`, `400` |
+| `POST` | `/api/jobs/contact` | Public | Envoi d'un message depuis la page Contact (persisté en SQL) | `201`, `400` |
 | `GET` | `/api/jobs/admin/all` | Admin | Liste complète des offres (approuvées + en attente) | `200`, `401` |
 | `GET` | `/api/jobs/admin/applications` | Admin | Liste des candidatures reçues | `200`, `401` |
+| `GET` | `/api/jobs/admin/contacts` | Admin | Liste des messages de contact reçus | `200`, `401` |
+| `DELETE` | `/api/jobs/admin/contacts/{id}` | Admin | Suppression d'un message de contact | `200`, `401`, `404` |
+| `GET` | `/api/jobs/admin/alerts` | Admin | Liste des abonnements aux alertes e-mail | `200`, `401` |
+| `DELETE` | `/api/jobs/admin/alerts/{id}` | Admin | Suppression d'une alerte e-mail | `200`, `401`, `404` |
 | `POST` | `/api/jobs/admin` | Admin | Publication directe d'une offre par l'administrateur | `201`, `400`, `401` |
 | `PUT` | `/api/jobs/admin/{id}` | Admin | Modification / approbation d'une offre | `200`, `400`, `401`, `404` |
 | `DELETE` | `/api/jobs/admin/{id}` | Admin | Suppression définitive d'une offre | `200`, `401`, `404` |

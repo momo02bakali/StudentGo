@@ -27,7 +27,9 @@ import { translations } from './data/translations';
 import type {
   AccountType,
   ActiveTab,
+  AlertAdminRecord,
   ApplicationAdminRecord,
+  ContactMessageAdminRecord,
   EnterpriseAdminProfile,
   JobLanguage,
   JobOffer,
@@ -84,6 +86,8 @@ export function App() {
   const [enterprises, setEnterprises] = useState<EnterpriseAdminProfile[]>([]);
   const [students, setStudents] = useState<StudentAdminProfile[]>([]);
   const [applications, setApplications] = useState<ApplicationAdminRecord[]>([]);
+  const [contactMessages, setContactMessages] = useState<ContactMessageAdminRecord[]>([]);
+  const [alerts, setAlerts] = useState<AlertAdminRecord[]>([]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCities, setSelectedCities] = useState<string[]>([]);
@@ -127,14 +131,18 @@ export function App() {
    */
   const loadAdminData = useCallback(async () => {
     try {
-      const [allJobs, apps, ents, stus] = await Promise.all([
+      const [allJobs, apps, contacts, alertRows, ents, stus] = await Promise.all([
         jobsClient.listAllJobsAdmin(),
         jobsClient.listApplicationsAdmin(),
+        jobsClient.listContactMessagesAdmin(),
+        jobsClient.listAlertsAdmin(),
         authClient.listEnterprisesAdmin(),
         authClient.listStudentsAdmin()
       ]);
       setJobs(allJobs);
       setApplications(apps);
+      setContactMessages(contacts);
+      setAlerts(alertRows);
       setEnterprises(ents);
       setStudents(stus);
     } catch {
@@ -225,6 +233,8 @@ export function App() {
     setEnterprises([]);
     setStudents([]);
     setApplications([]);
+    setContactMessages([]);
+    setAlerts([]);
     setJobs((prev) => prev.filter((j) => j.status === 'approved'));
     void authClient.adminLogout();
     setCurrentUser((prev) => (prev?.role === 'admin' ? null : prev));
@@ -285,6 +295,26 @@ export function App() {
       }
     } catch (err) {
       window.alert(err instanceof Error ? err.message : 'Erreur lors de la suppression du compte.');
+    }
+  };
+
+  const handleDeleteContactMessage = async (id: string) => {
+    if (!window.confirm('Supprimer définitivement ce message de contact ?')) return;
+    try {
+      await jobsClient.deleteContactMessageAdmin(id);
+      setContactMessages((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Erreur lors de la suppression du message.');
+    }
+  };
+
+  const handleDeleteAlert = async (id: string) => {
+    if (!window.confirm('Supprimer définitivement cette alerte e-mail ?')) return;
+    try {
+      await jobsClient.deleteAlertAdmin(id);
+      setAlerts((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Erreur lors de la suppression de l'alerte.");
     }
   };
 
@@ -368,6 +398,8 @@ export function App() {
             enterprises={enterprises}
             students={students}
             applications={applications}
+            contactMessages={contactMessages}
+            alerts={alerts}
             onApproveJob={handleAdminApproveJob}
             onEditJob={(job) => setModal({ kind: 'admin_job', job })}
             onDeleteJob={handleAdminDeleteJob}
@@ -375,6 +407,8 @@ export function App() {
               setModal({ kind: 'admin_reset_pass', accountType, account })
             }
             onDeleteAccount={handleDeleteAccount}
+            onDeleteContactMessage={handleDeleteContactMessage}
+            onDeleteAlert={handleDeleteAlert}
           />
         ) : activeTab === 'dimona' ? (
           <DimonaCalculatorView t={t} />

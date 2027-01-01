@@ -5,7 +5,7 @@
 **Chargé de cours :** M. Yolan FERY  
 **Année académique :** 2026-2027  
 **Rythme :** deux séances par semaine, le mardi en autonomie (recherche et développement) et le jeudi en cours (intégration)  
-**Période couverte :** septembre 2026 au 31 décembre 2026
+**Période couverte :** septembre 2026 au 1er janvier 2027
 
 ---
 
@@ -114,3 +114,8 @@ Objectif : coller aux consignes d'architecture distribuée, c'est-à-dire deux m
 - **Limitation de débit sur les connexions (`auth-service`)** : ajout d'un limiteur par IP à fenêtre glissante (`LoginRateLimiter` + `LoginRateLimitInterceptor`, 10 tentatives / 60 s, HTTP `429` + `Retry-After`) avant le hachage BCrypt, avec 6 nouveaux tests JUnit 5 (13 tests au total dans `auth-service`).
 - **Nettoyage et découpage frontend** : suppression du code mort lié à l'ancien calculateur de trajet (traductions, CSS, champs inutilisés), découpage de l'ancien `Modals.tsx` en 9 composants dédiés sous `components/modals/` avec fermeture via Échap, extraction de `Footer` et `CookieConsentBanner`, et passage à 8 tests Vitest sur `domain.ts`.
 - **Accessibilité, SEO et sauvegardes** : lien d'évitement clavier, styles `:focus-visible`, attributs ARIA et balises Open Graph / meta description synchronisées avec la langue, ainsi que les scripts `docker/backup-db.sh` et `docker/restore-db.sh` pour automatiser les sauvegardes MariaDB sur EC2.
+
+**1er janvier 2027.** Persistance complète du formulaire de contact et des alertes côté backend (`jobs-service`) :
+
+- Ajout de la migration Flyway `V4__add_contact_messages.sql` (`contact_messages`), de l'endpoint public `POST /api/jobs/contact` et des routes admin `GET/DELETE /api/jobs/admin/contacts` et `GET/DELETE /api/jobs/admin/alerts`.
+- Connexion de la page Contact à `jobs-service` et ajout des onglets **Messages** et **Alertes** dans la console Super Admin (15 tests JUnit dans `jobs-service`, 36 tests automatisés au total).

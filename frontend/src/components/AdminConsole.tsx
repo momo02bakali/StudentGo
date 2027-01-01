@@ -3,7 +3,9 @@ import type {
   AccountType,
   AdminStatusFilter,
   AdminSubTab,
+  AlertAdminRecord,
   ApplicationAdminRecord,
+  ContactMessageAdminRecord,
   EnterpriseAdminProfile,
   JobOffer,
   StudentAdminProfile
@@ -15,6 +17,8 @@ interface AdminConsoleProps {
   enterprises: EnterpriseAdminProfile[];
   students: StudentAdminProfile[];
   applications: ApplicationAdminRecord[];
+  contactMessages: ContactMessageAdminRecord[];
+  alerts: AlertAdminRecord[];
   onApproveJob: (job: JobOffer) => Promise<void>;
   onEditJob: (job: JobOffer) => void;
   onDeleteJob: (job: JobOffer) => Promise<void>;
@@ -23,6 +27,8 @@ interface AdminConsoleProps {
     account: EnterpriseAdminProfile | StudentAdminProfile
   ) => void;
   onDeleteAccount: (accountType: AccountType, id: number, label: string) => Promise<void>;
+  onDeleteContactMessage: (id: string) => Promise<void>;
+  onDeleteAlert: (id: string) => Promise<void>;
 }
 
 export function AdminConsole({
@@ -31,11 +37,15 @@ export function AdminConsole({
   enterprises,
   students,
   applications,
+  contactMessages,
+  alerts,
   onApproveJob,
   onEditJob,
   onDeleteJob,
   onOpenResetPassword,
-  onDeleteAccount
+  onDeleteAccount,
+  onDeleteContactMessage,
+  onDeleteAlert
 }: AdminConsoleProps) {
   const [subTab, setSubTab] = useState<AdminSubTab>('moderation');
   const [statusFilter, setStatusFilter] = useState<AdminStatusFilter>('all');
@@ -87,6 +97,14 @@ export function AdminConsole({
           <div className="kpi-label">👥 {t.applicationsSent}</div>
           <div className="kpi-value">{applications.length}</div>
         </div>
+        <div className="kpi-card">
+          <div className="kpi-label">✉️ Messages Contact</div>
+          <div className="kpi-value">{contactMessages.length}</div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label">🔔 Alertes Actives</div>
+          <div className="kpi-value">{alerts.length}</div>
+        </div>
       </div>
 
       <div className="tab-switch-group" style={{ marginBottom: '1.25rem' }}>
@@ -117,6 +135,20 @@ export function AdminConsole({
           onClick={() => setSubTab('applications')}
         >
           👥 Candidatures
+        </button>
+        <button
+          type="button"
+          className={`lang-btn ${subTab === 'messages' ? 'active' : ''}`}
+          onClick={() => setSubTab('messages')}
+        >
+          ✉️ Messages ({contactMessages.length})
+        </button>
+        <button
+          type="button"
+          className={`lang-btn ${subTab === 'alerts' ? 'active' : ''}`}
+          onClick={() => setSubTab('alerts')}
+        >
+          🔔 Alertes ({alerts.length})
         </button>
       </div>
 
@@ -433,6 +465,91 @@ export function AdminConsole({
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-subtle)' }}>
                     {app.createdAt?.slice(0, 16).replace('T', ' ') || ''}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'messages' && (
+        <div className="tool-box-card">
+          {contactMessages.length === 0 ? (
+            <div className="empty-state">
+              <div style={{ fontSize: '2rem' }}>✉️</div>
+              <h3>Aucun message de contact</h3>
+              <p>Les messages envoyés depuis la page Contact apparaîtront ici en temps réel depuis jobs-service.</p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {contactMessages.map((msg) => (
+                <div key={msg.id} className="moderation-row">
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                      <strong style={{ color: 'var(--text-main)' }}>{msg.senderName}</strong>
+                      <span className="badge badge-dimona">✉️ {msg.status}</span>
+                      <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                        📧 {msg.senderEmail}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-main)', marginTop: '0.45rem', whiteSpace: 'pre-wrap' }}>
+                      {msg.message}
+                    </p>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', marginTop: '0.25rem' }}>
+                      📅 {msg.createdAt?.slice(0, 16).replace('T', ' ') || ''}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ color: 'var(--accent-red)', borderColor: '#fecaca' }}
+                      onClick={() => void onDeleteContactMessage(msg.id)}
+                    >
+                      🗑️ Supprimer
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'alerts' && (
+        <div className="tool-box-card">
+          {alerts.length === 0 ? (
+            <div className="empty-state">
+              <div style={{ fontSize: '2rem' }}>🔔</div>
+              <h3>Aucune alerte e-mail enregistrée</h3>
+              <p>Les abonnements créés par les étudiants apparaîtront ici en temps réel depuis jobs-service.</p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {alerts.map((al) => (
+                <div key={al.id} className="moderation-row">
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                      <strong style={{ color: 'var(--text-main)' }}>📧 {al.email}</strong>
+                      <span className="badge badge-verified">{al.active ? '✓ Active' : 'Inactive'}</span>
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+                      Filtres : <code>{al.filtersJson || '{}'}</code>
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-subtle)', marginTop: '0.15rem' }}>
+                      📅 {al.createdAt?.slice(0, 16).replace('T', ' ') || ''}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ color: 'var(--accent-red)', borderColor: '#fecaca' }}
+                      onClick={() => void onDeleteAlert(al.id)}
+                    >
+                      🗑️ Supprimer
+                    </button>
                   </div>
                 </div>
               ))}

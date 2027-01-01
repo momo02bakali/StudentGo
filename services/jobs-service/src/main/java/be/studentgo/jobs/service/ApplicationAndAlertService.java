@@ -2,12 +2,17 @@ package be.studentgo.jobs.service;
 
 import be.studentgo.jobs.domain.Alert;
 import be.studentgo.jobs.domain.Application;
+import be.studentgo.jobs.domain.ContactMessage;
 import be.studentgo.jobs.domain.Job;
+import be.studentgo.jobs.dto.JobsDtos.AlertAdminView;
 import be.studentgo.jobs.dto.JobsDtos.AlertSubscribeRequest;
 import be.studentgo.jobs.dto.JobsDtos.ApplicationAdminView;
 import be.studentgo.jobs.dto.JobsDtos.ApplyJobRequest;
+import be.studentgo.jobs.dto.JobsDtos.ContactMessageAdminView;
+import be.studentgo.jobs.dto.JobsDtos.ContactMessageRequest;
 import be.studentgo.jobs.repository.AlertRepository;
 import be.studentgo.jobs.repository.ApplicationRepository;
+import be.studentgo.jobs.repository.ContactMessageRepository;
 import be.studentgo.jobs.repository.JobRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
@@ -25,17 +30,20 @@ public class ApplicationAndAlertService {
     private final JobRepository jobRepository;
     private final ApplicationRepository applicationRepository;
     private final AlertRepository alertRepository;
+    private final ContactMessageRepository contactMessageRepository;
     private final ObjectMapper objectMapper;
 
     public ApplicationAndAlertService(
         JobRepository jobRepository,
         ApplicationRepository applicationRepository,
         AlertRepository alertRepository,
+        ContactMessageRepository contactMessageRepository,
         ObjectMapper objectMapper
     ) {
         this.jobRepository = jobRepository;
         this.applicationRepository = applicationRepository;
         this.alertRepository = alertRepository;
+        this.contactMessageRepository = contactMessageRepository;
         this.objectMapper = objectMapper;
     }
 
@@ -95,5 +103,60 @@ public class ApplicationAndAlertService {
         alert.setActive(true);
         alertRepository.save(alert);
         return alert.getId();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AlertAdminView> listAlertsForAdmin() {
+        return alertRepository.findAllByOrderByCreatedAtDesc().stream()
+            .map(a -> new AlertAdminView(
+                a.getId(),
+                a.getEmail(),
+                a.getFiltersJson(),
+                a.isActive(),
+                a.getCreatedAt()
+            ))
+            .toList();
+    }
+
+    @Transactional
+    public void deleteAlert(String id) {
+        if (!alertRepository.existsById(id)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Alerte introuvable.");
+        }
+        alertRepository.deleteById(id);
+    }
+
+    @Transactional
+    public String submitContactMessage(ContactMessageRequest req) {
+        ContactMessage msg = new ContactMessage();
+        msg.setId("msg-" + UUID.randomUUID().toString().substring(0, 12));
+        msg.setSenderName(req.name().trim());
+        msg.setSenderEmail(req.email().trim().toLowerCase());
+        msg.setMessage(req.message().trim());
+        msg.setStatus("new");
+        contactMessageRepository.save(msg);
+        return msg.getId();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ContactMessageAdminView> listContactMessagesForAdmin() {
+        return contactMessageRepository.findAllByOrderByCreatedAtDesc().stream()
+            .map(m -> new ContactMessageAdminView(
+                m.getId(),
+                m.getSenderName(),
+                m.getSenderEmail(),
+                m.getMessage(),
+                m.getStatus(),
+                m.getCreatedAt()
+            ))
+            .toList();
+    }
+
+    @Transactional
+    public void deleteContactMessage(String id) {
+        if (!contactMessageRepository.existsById(id)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Message introuvable.");
+        }
+        contactMessageRepository.deleteById(id);
     }
 }

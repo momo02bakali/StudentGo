@@ -1,9 +1,12 @@
 package be.studentgo.jobs.web;
 
 import be.studentgo.jobs.config.AuthServiceClient;
+import be.studentgo.jobs.dto.JobsDtos.AlertAdminView;
 import be.studentgo.jobs.dto.JobsDtos.AlertSubscribeRequest;
 import be.studentgo.jobs.dto.JobsDtos.ApplicationAdminView;
 import be.studentgo.jobs.dto.JobsDtos.ApplyJobRequest;
+import be.studentgo.jobs.dto.JobsDtos.ContactMessageAdminView;
+import be.studentgo.jobs.dto.JobsDtos.ContactMessageRequest;
 import be.studentgo.jobs.dto.JobsDtos.HealthResponse;
 import be.studentgo.jobs.dto.JobsDtos.JobResponse;
 import be.studentgo.jobs.dto.JobsDtos.JobSubmitRequest;
@@ -80,6 +83,12 @@ public class JobsController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("success", true, "id", id));
     }
 
+    @PostMapping("/contact")
+    public ResponseEntity<Map<String, Object>> submitContactMessage(@Valid @RequestBody ContactMessageRequest req) {
+        String id = applicationService.submitContactMessage(req);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("success", true, "id", id));
+    }
+
     // ---------- Admin (token verified over HTTP against auth-service) ----------
     @GetMapping("/admin/all")
     public List<JobResponse> listAll(@RequestHeader(value = "Authorization", required = false) String authorization) {
@@ -93,6 +102,42 @@ public class JobsController {
     ) {
         authClient.requireValidAdmin(authorization);
         return applicationService.listApplicationsForAdmin();
+    }
+
+    @GetMapping("/admin/contacts")
+    public List<ContactMessageAdminView> listContacts(
+        @RequestHeader(value = "Authorization", required = false) String authorization
+    ) {
+        authClient.requireValidAdmin(authorization);
+        return applicationService.listContactMessagesForAdmin();
+    }
+
+    @DeleteMapping("/admin/contacts/{id}")
+    public Map<String, Object> deleteContact(
+        @RequestHeader(value = "Authorization", required = false) String authorization,
+        @PathVariable String id
+    ) {
+        authClient.requireValidAdmin(authorization);
+        applicationService.deleteContactMessage(id);
+        return Map.of("success", true, "deleted", id);
+    }
+
+    @GetMapping("/admin/alerts")
+    public List<AlertAdminView> listAlerts(
+        @RequestHeader(value = "Authorization", required = false) String authorization
+    ) {
+        authClient.requireValidAdmin(authorization);
+        return applicationService.listAlertsForAdmin();
+    }
+
+    @DeleteMapping("/admin/alerts/{id}")
+    public Map<String, Object> deleteAlert(
+        @RequestHeader(value = "Authorization", required = false) String authorization,
+        @PathVariable String id
+    ) {
+        authClient.requireValidAdmin(authorization);
+        applicationService.deleteAlert(id);
+        return Map.of("success", true, "deleted", id);
     }
 
     @PostMapping("/admin")

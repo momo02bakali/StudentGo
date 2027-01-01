@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { jobsClient } from '../api/jobsClient';
 import { calculateDimonaQuota } from '../utils/domain';
 
 export function DimonaCalculatorView({ t }: { t: Record<string, string> }) {
@@ -142,7 +143,33 @@ export function AboutView() {
 }
 
 export function ContactView() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await jobsClient.sendContactMessage({
+        name: name.trim(),
+        email: email.trim(),
+        message: message.trim()
+      });
+      setName('');
+      setEmail('');
+      setMessage('');
+      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Impossible d'envoyer le message.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <>
@@ -186,32 +213,64 @@ export function ContactView() {
                 <h4 style={{ color: 'var(--accent-emerald)', fontWeight: 800 }}>
                   ✓ Message envoyé avec succès !
                 </h4>
-                <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                  Notre équipe vous répondra sous 24h ouvrables.
+                <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: '0.25rem', marginBottom: '0.85rem' }}>
+                  Votre message a été enregistré dans notre base de données. Notre équipe vous répondra sous 24h ouvrables.
                 </p>
+                <button type="button" className="btn-secondary" onClick={() => setSubmitted(false)}>
+                  Envoyer un autre message
+                </button>
               </div>
             ) : (
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setSubmitted(true);
-                }}
+                onSubmit={handleSubmit}
                 style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '1rem' }}
               >
                 <div>
                   <label className="form-label" htmlFor="c-name">Nom complet *</label>
-                  <input id="c-name" type="text" required className="custom-input no-icon" placeholder="Marie Janssens" />
+                  <input
+                    id="c-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    minLength={2}
+                    className="custom-input no-icon"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Marie Janssens"
+                  />
                 </div>
                 <div>
                   <label className="form-label" htmlFor="c-email">Adresse e-mail *</label>
-                  <input id="c-email" type="email" required className="custom-input no-icon" placeholder="marie@student.be" />
+                  <input
+                    id="c-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    className="custom-input no-icon"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="marie@student.be"
+                  />
                 </div>
                 <div>
                   <label className="form-label" htmlFor="c-msg">Votre message *</label>
-                  <textarea id="c-msg" rows={4} required className="custom-input no-icon" placeholder="Détaillez votre demande..." />
+                  <textarea
+                    id="c-msg"
+                    name="message"
+                    rows={4}
+                    required
+                    minLength={5}
+                    className="custom-input no-icon"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Détaillez votre demande..."
+                  />
                 </div>
-                <button type="submit" className="btn-primary" style={{ width: '100%' }}>
-                  Envoyer le message
+                {error && <div style={{ color: 'var(--accent-red)', fontSize: '0.86rem' }}>{error}</div>}
+                <button type="submit" disabled={submitting} className="btn-primary" style={{ width: '100%' }}>
+                  {submitting ? 'Envoi en cours...' : 'Envoyer le message'}
                 </button>
               </form>
             )}

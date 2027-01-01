@@ -214,4 +214,73 @@ class JobsServiceIntegrationTest {
         mockMvc.perform(delete("/api/jobs/admin/" + id).header("Authorization", auth))
             .andExpect(status().isNotFound());
     }
+
+    @Test
+    void contactMessageAndAlertAdminLifecycleWorks() throws Exception {
+        // Validation rejects invalid email and short message
+        mockMvc.perform(post("/api/jobs/contact")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Marie","email":"bad-email","message":"Hello there!"}
+                    """))
+            .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/jobs/contact")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Marie","email":"marie@student.be","message":"Hi"}
+                    """))
+            .andExpect(status().isBadRequest());
+
+        // Valid contact message is persisted in SQL
+        MvcResult msgRes = mockMvc.perform(post("/api/jobs/contact")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Marie Janssens","email":"marie@student.be","message":"Question sur le contingent Dimona 650h."}
+                    """))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.success").value(true))
+            .andReturn();
+        String msgId = objectMapper.readTree(msgRes.getResponse().getContentAsString()).get("id").asText();
+
+        // Valid alert is persisted in SQL
+        MvcResult alertRes = mockMvc.perform(post("/api/jobs/alerts")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"alert-admin-test@student.be","filters":{"city":"Namur"}}
+                    """))
+            .andExpect(status().isCreated())
+            .andReturn();
+        String alertId = objectMapper.readTree(alertRes.getResponse().getContentAsString()).get("id").asText();
+
+        // Unauthenticated admin reads rejected with 401
+        doThrow(new ApiException(HttpStatus.UNAUTHORIZED, "Authentification administrateur requise."))
+            .when(authClient).requireValidAdmin(null);
+        mockMvc.perform(get("/api/jobs/admin/contacts")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/jobs/admin/alerts")).andExpect(status().isUnauthorized());
+
+        // Authenticated admin lists and deletes contact message and alert
+        String auth = "Bearer " + "b".repeat(64);
+        when(authClient.requireValidAdmin(auth)).thenReturn(new AdminIdentity("admin", "Admin"));
+
+        mockMvc.perform(get("/api/jobs/admin/contacts").header("Authorization", auth))
+            .andExpect(status().isOk())
+            .andExpect(result -> org.junit.jupiter.api.Assertions.assertTrue(
+                result.getResponse().getContentAsString().contains(msgId)));
+
+        mockMvc.perform(delete("/api/jobs/admin/contacts/" + msgId).header("Authorization", auth))
+            .andExpect(status().isOk());
+        mockMvc.perform(delete("/api/jobs/admin/contacts/" + msgId).header("Authorization", auth))
+            .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/api/jobs/admin/alerts").header("Authorization", auth))
+            .andExpect(status().isOk())
+            .andExpect(result -> org.junit.jupiter.api.Assertions.assertTrue(
+                result.getResponse().getContentAsString().contains(alertId)));
+
+        mockMvc.perform(delete("/api/jobs/admin/alerts/" + alertId).header("Authorization", auth))
+            .andExpect(status().isOk());
+        mockMvc.perform(delete("/api/jobs/admin/alerts/" + alertId).header("Authorization", auth))
+            .andExpect(status().isNotFound());
+    }
 }
