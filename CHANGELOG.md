@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/momo02bakali/StudentGo/compare/v1.7.0...v1.7.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* align docs, add code comments, fix headings and i18n, and update Docker tags ([a546d5c](https://github.com/momo02bakali/StudentGo/commit/a546d5c51346ee3960ef4cf95918976f73721725))
+
 ## [1.7.0](https://github.com/momo02bakali/StudentGo/compare/v1.6.0...v1.7.0) (2027-01-01)
 
 
