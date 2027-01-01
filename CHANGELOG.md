@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/momo02bakali/StudentGo/compare/v1.6.0...v1.7.0) (2027-01-01)
+
+
+### Features
+
+* add student birth date and essential enterprise profile details ([dcc57e0](https://github.com/momo02bakali/StudentGo/commit/dcc57e03adddc8f885eb11662a4c1d086d372a3b))
+
 ## [1.6.0](https://github.com/momo02bakali/StudentGo/compare/v1.5.0...v1.6.0) (2027-01-01)
 
 
