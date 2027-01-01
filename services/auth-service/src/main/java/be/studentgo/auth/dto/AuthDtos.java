@@ -1,6 +1,8 @@
 package be.studentgo.auth.dto;
 
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -46,6 +48,26 @@ public final class AuthDtos {
         @NotBlank(message = "Le nouveau mot de passe est requis.") @Size(min = 4, max = 128, message = "Le nouveau mot de passe doit contenir au moins 4 caractères.") String newPassword
     ) {}
 
+    public record UpdateAccountProfileRequest(
+        @Size(min = 2, max = 150, message = "Le nom complet doit contenir au moins 2 caractères.") String name,
+        @Size(max = 255) String university,
+        @Min(value = 0, message = "Les heures Dimona doivent être positives.")
+        @Max(value = 1000, message = "Nombre d'heures Dimona invalide.") Integer dimonaHoursLogged,
+        @Size(max = 255) String cvFilename,
+        @Size(min = 2, max = 255, message = "Le nom de l'entreprise doit contenir au moins 2 caractères.") String companyName,
+        @Size(max = 100) String sector
+    ) {}
+
+    public record ChangePasswordRequest(
+        @NotBlank(message = "Le mot de passe actuel est requis.") String currentPassword,
+        @NotBlank(message = "Le nouveau mot de passe est requis.")
+        @Size(min = 4, max = 128, message = "Le nouveau mot de passe doit contenir au moins 4 caractères.") String newPassword
+    ) {}
+
+    public record DeleteOwnAccountRequest(
+        @NotBlank(message = "Le mot de passe actuel est requis pour supprimer le compte.") String currentPassword
+    ) {}
+
     public record UserProfileResponse(
         Long id,
         String role,
@@ -56,10 +78,11 @@ public final class AuthDtos {
         String companyName,
         String vatNumber,
         String sector,
-        Boolean verified
+        Boolean verified,
+        String cvFilename
     ) {}
 
-    public record AuthSuccessResponse(boolean success, UserProfileResponse user) {}
+    public record AuthSuccessResponse(boolean success, UserProfileResponse user, String token) {}
 
     public record AdminSummary(String username, String name) {}
 

@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -210,5 +211,88 @@ class AuthServiceIntegrationTest {
                 .content(badCredentials))
             .andExpect(status().isUnauthorized())
             .andExpect(header().string("X-RateLimit-Remaining", "9"));
+    }
+
+    @Test
+    void studentAccountSettingsCvPasswordAndSelfDeletionWorks() throws Exception {
+        // Unauthenticated settings requests rejected with 401
+        mockMvc.perform(get("/api/auth/account/me")).andExpect(status().isUnauthorized());
+
+        // Register student -> receives Bearer session token
+        MvcResult regRes = mockMvc.perform(post("/api/auth/students/register")
+                .header("X-Forwarded-For", "198.51.100.90")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Lucas Peeters","email":"lucas.settings@student.uclouvain.be","password":"initpass","university":"UCLouvain (Louvain-la-Neuve)"}
+                    """))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.token").isNotEmpty())
+            .andReturn();
+
+        String token = objectMapper.readTree(regRes.getResponse().getContentAsString()).get("token").asText();
+
+        // Update profile + save default CV PDF filename + Dimona hours
+        mockMvc.perform(put("/api/auth/account/profile")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Lucas P.","university":"UNamur / EAFC Namur-Cadets (Namur)","dimonaHoursLogged":95,"cvFilename":"CV_Lucas_2027.pdf"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.user.name").value("Lucas P."))
+            .andExpect(jsonPath("$.user.dimonaHoursLogged").value(95))
+            .andExpect(jsonPath("$.user.cvFilename").value("CV_Lucas_2027.pdf"));
+
+        // Verify persisted on /account/me
+        mockMvc.perform(get("/api/auth/account/me").header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.user.cvFilename").value("CV_Lucas_2027.pdf"));
+
+        // Change password rejects wrong current password, accepts valid current password
+        mockMvc.perform(post("/api/auth/account/change-password")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"currentPassword":"wrong","newPassword":"updatedpass"}
+                    """))
+            .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/auth/account/change-password")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"currentPassword":"initpass","newPassword":"updatedpass"}
+                    """))
+            .andExpect(status().isOk());
+
+        // Login succeeds with new password
+        mockMvc.perform(post("/api/auth/students/login")
+                .header("X-Forwarded-For", "198.51.100.90")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"lucas.settings@student.uclouvain.be","password":"updatedpass"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.user.cvFilename").value("CV_Lucas_2027.pdf"));
+
+        // Self-delete rejects wrong password, succeeds with new password, revokes token
+        mockMvc.perform(delete("/api/auth/account")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"currentPassword":"wrong"}
+                    """))
+            .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(delete("/api/auth/account")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"currentPassword":"updatedpass"}
+                    """))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/auth/account/me").header("Authorization", "Bearer " + token))
+            .andExpect(status().isUnauthorized());
     }
 }

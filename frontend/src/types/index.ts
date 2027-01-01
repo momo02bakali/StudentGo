@@ -56,6 +56,7 @@ export interface UserSession {
   vatNumber?: string | null;
   sector?: string | null;
   verified?: boolean | null;
+  cvFilename?: string | null;
 }
 
 export interface StudentAdminProfile {

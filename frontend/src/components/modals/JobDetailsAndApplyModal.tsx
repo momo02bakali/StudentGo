@@ -1,35 +1,48 @@
 import { useState } from 'react';
 import { jobsClient } from '../../api/jobsClient';
-import type { JobOffer } from '../../types';
+import type { JobOffer, UserSession } from '../../types';
 import { ModalDialog } from './ModalDialog';
 
 export function JobDetailsAndApplyModal({
   t,
   job,
+  currentUser,
+  onOpenSettings,
   onClose
 }: {
   t: Record<string, string>;
   job: JobOffer;
+  currentUser: UserSession | null;
+  onOpenSettings?: () => void;
   onClose: () => void;
 }) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [cvFile, setCvFile] = useState<string>('');
+  const isConnectedStudent = currentUser?.role === 'student' && Boolean(currentUser.email);
+  const savedProfileCv = isConnectedStudent ? (currentUser?.cvFilename ?? '') : '';
+
+  const [name, setName] = useState(isConnectedStudent ? currentUser.name : '');
+  const [email, setEmail] = useState(isConnectedStudent ? currentUser.email : '');
+  const [cvFile, setCvFile] = useState<string>(savedProfileCv);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSubmitting(true);
     try {
+      const applicantName = (isConnectedStudent ? currentUser.name : name).trim();
+      const applicantEmail = (isConnectedStudent ? currentUser.email : email).trim();
       await jobsClient.applyToJob(job.id, {
-        name: name.trim(),
-        email: email.trim(),
-        cvFilename: cvFile || 'CV_Etudiant.pdf'
+        name: applicantName,
+        email: applicantEmail,
+        cvFilename: cvFile || savedProfileCv || 'CV_Etudiant.pdf'
       });
       setSubmitted(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Impossible d'envoyer la candidature.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -60,11 +73,6 @@ export function JobDetailsAndApplyModal({
         </strong>
       </div>
 
-      <div className="stat-panel success" style={{ marginBottom: '1.25rem', fontSize: '0.85rem' }}>
-        <div style={{ fontWeight: 700, marginBottom: '0.2rem' }}>✓ {t.dimonaGuarantee}</div>
-        <div>{t.dimonaNotice}</div>
-      </div>
-
       <div style={{ marginBottom: '1.25rem' }}>
         <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.4rem' }}>{t.jobDescTitle}</h3>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>{job.description}</p>
@@ -92,39 +100,73 @@ export function JobDetailsAndApplyModal({
           </div>
         ) : (
           <form onSubmit={handleApply} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-            <div className="form-row-2">
-              <div>
-                <label className="form-label" htmlFor="apply-name">{t.fullName}</label>
-                <input
-                  id="apply-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  minLength={2}
-                  className="custom-input no-icon"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Jean Dupont"
-                />
+            {isConnectedStudent ? (
+              <div
+                className="stat-panel"
+                style={{
+                  padding: '0.75rem 0.95rem',
+                  fontSize: '0.88rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.5rem',
+                  flexWrap: 'wrap'
+                }}
+              >
+                <div>
+                  <span style={{ color: 'var(--accent-emerald)', fontWeight: 700 }}>✓ Profil connecté : </span>
+                  <strong>{currentUser.name}</strong> ({currentUser.email})
+                </div>
+                {onOpenSettings && (
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    style={{ height: '30px', padding: '0 0.65rem', fontSize: '0.78rem' }}
+                    onClick={onOpenSettings}
+                  >
+                    ⚙️ Paramètres
+                  </button>
+                )}
               </div>
-              <div>
-                <label className="form-label" htmlFor="apply-email">{t.studentEmail}</label>
-                <input
-                  id="apply-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  className="custom-input no-icon"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="j.dupont@student.ulb.be"
-                />
+            ) : (
+              <div className="form-row-2">
+                <div>
+                  <label className="form-label" htmlFor="apply-name">{t.fullName}</label>
+                  <input
+                    id="apply-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    minLength={2}
+                    className="custom-input no-icon"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Jean Dupont"
+                  />
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="apply-email">{t.studentEmail}</label>
+                  <input
+                    id="apply-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    className="custom-input no-icon"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="j.dupont@student.ulb.be"
+                  />
+                </div>
               </div>
-            </div>
+            )}
+
             <div>
-              <label className="form-label" htmlFor="apply-cv">{t.uploadCv}</label>
+              <label className="form-label" htmlFor="apply-cv">
+                {t.uploadCv}
+                {savedProfileCv ? ` (CV du profil : ${savedProfileCv})` : ''}
+              </label>
               <input
                 id="apply-cv"
                 name="cv"
@@ -132,12 +174,15 @@ export function JobDetailsAndApplyModal({
                 accept=".pdf,.doc,.docx"
                 className="custom-input no-icon"
                 style={{ paddingTop: '0.55rem' }}
-                onChange={(e) => setCvFile(e.target.files?.[0]?.name ?? '')}
+                onChange={(e) => {
+                  const picked = e.target.files?.[0]?.name;
+                  if (picked) setCvFile(picked);
+                }}
               />
             </div>
             {error && <div style={{ color: 'var(--accent-red)', fontSize: '0.85rem' }}>{error}</div>}
-            <button type="submit" className="btn-primary" style={{ width: '100%' }}>
-              📨 {t.sendApplication}
+            <button type="submit" disabled={submitting} className="btn-primary" style={{ width: '100%' }}>
+              📨 {submitting ? 'Envoi...' : t.sendApplication}
             </button>
           </form>
         )}

@@ -32,6 +32,9 @@ public class Student {
     @Column(name = "dimona_hours_logged", nullable = false)
     private int dimonaHoursLogged = 0;
 
+    @Column(name = "cv_filename", length = 255)
+    private String cvFilename;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -53,5 +56,7 @@ public class Student {
     public void setUniversity(String university) { this.university = university; }
     public int getDimonaHoursLogged() { return dimonaHoursLogged; }
     public void setDimonaHoursLogged(int dimonaHoursLogged) { this.dimonaHoursLogged = dimonaHoursLogged; }
+    public String getCvFilename() { return cvFilename; }
+    public void setCvFilename(String cvFilename) { this.cvFilename = cvFilename; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

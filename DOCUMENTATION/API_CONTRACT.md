@@ -16,6 +16,11 @@ Les trois composants (`frontend`, `auth-service`, `jobs-service`) communiquent e
 | `POST` | `/api/auth/students/login` | Public | Connexion étudiant (`students` uniquement, limité à 10 req/min/IP) | `200`, `400`, `401`, `429` |
 | `POST` | `/api/auth/enterprises/register` | Public | Création d'un compte entreprise (validation TVA belge 10 chiffres) | `201`, `400`, `409` |
 | `POST` | `/api/auth/enterprises/login` | Public | Connexion entreprise (`enterprises` uniquement, limité à 10 req/min/IP) | `200`, `400`, `401`, `429` |
+| `GET` | `/api/auth/account/me` | Utilisateur | Profil du compte Étudiant ou Entreprise connecté (jeton Bearer) | `200`, `401` |
+| `POST` | `/api/auth/account/logout` | Utilisateur | Révoque immédiatement la session Bearer utilisateur | `200` |
+| `PUT` | `/api/auth/account/profile` | Utilisateur | Modifie le profil et le CV PDF par défaut enregistré (`students.cv_filename`) | `200`, `400`, `401` |
+| `POST` | `/api/auth/account/change-password` | Utilisateur | Change le mot de passe après vérification BCrypt du mot de passe actuel | `200`, `400`, `401` |
+| `DELETE` | `/api/auth/account` | Utilisateur | Supprime définitivement son propre compte après vérification BCrypt | `200`, `400`, `401` |
 | `POST` | `/api/auth/admin/login` | Public | Authentification Super Admin -> émet un jeton Bearer 256 bits (limité à 10 req/min/IP) | `200`, `400`, `401`, `429` |
 | `POST` | `/api/auth/admin/logout` | Admin | Révoque immédiatement la session Bearer | `200` |
 | `GET` | `/api/auth/admin/me` | Admin | Profil de l'administrateur courant | `200`, `401` |

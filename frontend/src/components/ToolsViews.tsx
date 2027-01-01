@@ -2,8 +2,16 @@ import { useState } from 'react';
 import { jobsClient } from '../api/jobsClient';
 import { calculateDimonaQuota } from '../utils/domain';
 
-export function DimonaCalculatorView({ t }: { t: Record<string, string> }) {
-  const [hours, setHours] = useState<string>('120');
+export function DimonaCalculatorView({
+  t,
+  initialHours
+}: {
+  t: Record<string, string>;
+  initialHours?: number | null;
+}) {
+  const [hours, setHours] = useState<string>(
+    initialHours !== undefined && initialHours !== null ? String(initialHours) : '120'
+  );
   const quota = calculateDimonaQuota(hours, 650);
 
   return (

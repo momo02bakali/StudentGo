@@ -9,6 +9,7 @@ import { JobsView } from './components/JobsView';
 import {
   AcademicDisclaimerModal,
   AccountAuthModal,
+  AccountSettingsModal,
   AdminJobEditorModal,
   AdminPasswordResetModal,
   AdminSignInModal,
@@ -50,6 +51,7 @@ type ModalState =
   | { kind: 'job_detail'; job: JobOffer }
   | { kind: 'alert' }
   | { kind: 'auth' }
+  | { kind: 'account_settings' }
   | { kind: 'admin_login' }
   | { kind: 'admin_job'; job: JobOffer | null }
   | {
@@ -184,6 +186,15 @@ export function App() {
         setActiveTab('admin');
         setCurrentUser({ role: 'admin', name: admin.name || admin.username, email: '' });
         await loadAdminData();
+        return;
+      }
+
+      const restoredUser = await authClient.getCurrentUser();
+      if (!cancelled && restoredUser) {
+        setCurrentUser(restoredUser);
+        if (restoredUser.role === 'enterprise') {
+          setMode('enterprise');
+        }
       }
     })();
     return () => {
@@ -358,7 +369,12 @@ export function App() {
         onChangeLang={setLang}
         onOpenAlert={() => setModal({ kind: 'alert' })}
         onOpenAuth={() => setModal({ kind: 'auth' })}
-        onSignOutUser={() => setCurrentUser(null)}
+        onOpenAccountSettings={() => setModal({ kind: 'account_settings' })}
+        onSignOutUser={() => {
+          void authClient.logoutUser();
+          setCurrentUser(null);
+          setMode('student');
+        }}
         onOpenAdminLogin={() => setModal({ kind: 'admin_login' })}
         onOpenAdminConsole={() => {
           setMode('student');
@@ -411,7 +427,7 @@ export function App() {
             onDeleteAlert={handleDeleteAlert}
           />
         ) : activeTab === 'dimona' ? (
-          <DimonaCalculatorView t={t} />
+          <DimonaCalculatorView t={t} initialHours={currentUser?.role === 'student' ? currentUser.dimonaHoursLogged : null} />
         ) : activeTab === 'about' ? (
           <AboutView />
         ) : activeTab === 'contact' ? (
@@ -470,7 +486,13 @@ export function App() {
       )}
 
       {modal.kind === 'job_detail' && (
-        <JobDetailsAndApplyModal t={t} job={modal.job} onClose={() => setModal({ kind: 'none' })} />
+        <JobDetailsAndApplyModal
+          t={t}
+          job={modal.job}
+          currentUser={currentUser}
+          onOpenSettings={() => setModal({ kind: 'account_settings' })}
+          onClose={() => setModal({ kind: 'none' })}
+        />
       )}
       {modal.kind === 'alert' && (
         <JobAlertSubscriptionModal
@@ -489,6 +511,18 @@ export function App() {
             setMode(targetMode);
           }}
           onAdminAuthenticated={handleAdminAuthenticated}
+          onClose={() => setModal({ kind: 'none' })}
+        />
+      )}
+      {modal.kind === 'account_settings' && currentUser && currentUser.role !== 'admin' && (
+        <AccountSettingsModal
+          user={currentUser}
+          onUserUpdated={(updated) => setCurrentUser(updated)}
+          onAccountDeleted={() => {
+            setCurrentUser(null);
+            setMode('student');
+            setActiveTab('jobs');
+          }}
           onClose={() => setModal({ kind: 'none' })}
         />
       )}

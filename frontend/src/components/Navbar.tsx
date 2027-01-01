@@ -15,6 +15,7 @@ interface NavbarProps {
   onChangeLang: (lang: Language) => void;
   onOpenAlert: () => void;
   onOpenAuth: () => void;
+  onOpenAccountSettings: () => void;
   onSignOutUser: () => void;
   onOpenAdminLogin: () => void;
   onOpenAdminConsole: () => void;
@@ -37,6 +38,7 @@ export function Navbar({
   onChangeLang,
   onOpenAlert,
   onOpenAuth,
+  onOpenAccountSettings,
   onSignOutUser,
   onOpenAdminLogin,
   onOpenAdminConsole,
@@ -200,8 +202,17 @@ export function Navbar({
               {!isAdmin &&
                 (currentUser ? (
                   <div className="user-chip-modern">
-                    <span>👤</span>
-                    <span>{currentUser.name.split(' ')[0]}</span>
+                    <button
+                      type="button"
+                      onClick={onOpenAccountSettings}
+                      className="user-chip-trigger"
+                      title="Paramètres du compte"
+                      aria-label="Paramètres du compte"
+                    >
+                      <span aria-hidden="true">👤</span>
+                      <span>{currentUser.name.split(' ')[0]}</span>
+                      <span aria-hidden="true">⚙️</span>
+                    </button>
                     <button
                       type="button"
                       onClick={onSignOutUser}

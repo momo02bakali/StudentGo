@@ -2,11 +2,13 @@ package be.studentgo.auth.service;
 
 import be.studentgo.auth.domain.Enterprise;
 import be.studentgo.auth.domain.Student;
+import be.studentgo.auth.dto.AuthDtos.ChangePasswordRequest;
 import be.studentgo.auth.dto.AuthDtos.EmailLoginRequest;
 import be.studentgo.auth.dto.AuthDtos.EnterpriseAdminView;
 import be.studentgo.auth.dto.AuthDtos.EnterpriseRegisterRequest;
 import be.studentgo.auth.dto.AuthDtos.StudentAdminView;
 import be.studentgo.auth.dto.AuthDtos.StudentRegisterRequest;
+import be.studentgo.auth.dto.AuthDtos.UpdateAccountProfileRequest;
 import be.studentgo.auth.dto.AuthDtos.UserProfileResponse;
 import be.studentgo.auth.repository.EnterpriseRepository;
 import be.studentgo.auth.repository.StudentRepository;
@@ -30,17 +32,20 @@ public class AuthDomainService {
     private final EnterpriseRepository enterpriseRepository;
     private final BelgianVatValidator vatValidator;
     private final PasswordEncoder passwordEncoder;
+    private final UserSessionService userSessionService;
 
     public AuthDomainService(
         StudentRepository studentRepository,
         EnterpriseRepository enterpriseRepository,
         BelgianVatValidator vatValidator,
-        PasswordEncoder passwordEncoder
+        PasswordEncoder passwordEncoder,
+        UserSessionService userSessionService
     ) {
         this.studentRepository = studentRepository;
         this.enterpriseRepository = enterpriseRepository;
         this.vatValidator = vatValidator;
         this.passwordEncoder = passwordEncoder;
+        this.userSessionService = userSessionService;
     }
 
     @Transactional
@@ -179,6 +184,7 @@ public class AuthDomainService {
             if (!studentRepository.existsById(id)) {
                 throw new ApiException(HttpStatus.NOT_FOUND, "Compte étudiant introuvable.");
             }
+            userSessionService.revokeAllForAccount("student", id);
             studentRepository.deleteById(id);
             return;
         }
@@ -186,10 +192,114 @@ public class AuthDomainService {
             if (!enterpriseRepository.existsById(id)) {
                 throw new ApiException(HttpStatus.NOT_FOUND, "Compte entreprise introuvable.");
             }
+            userSessionService.revokeAllForAccount("enterprise", id);
             enterpriseRepository.deleteById(id);
             return;
         }
         throw new ApiException(HttpStatus.BAD_REQUEST, "Type de compte invalide (student ou enterprise attendu).");
+    }
+
+    @Transactional(readOnly = true)
+    public UserProfileResponse getAccountProfile(String accountType, Long id) {
+        if ("student".equals(accountType)) {
+            Student s = studentRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Compte introuvable."));
+            return toStudentProfile(s);
+        }
+        if ("enterprise".equals(accountType)) {
+            Enterprise e = enterpriseRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Compte introuvable."));
+            return toEnterpriseProfile(e);
+        }
+        throw new ApiException(HttpStatus.UNAUTHORIZED, "Session invalide.");
+    }
+
+    @Transactional
+    public UserProfileResponse updateAccountProfile(String accountType, Long id, UpdateAccountProfileRequest req) {
+        if ("student".equals(accountType)) {
+            Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Compte étudiant introuvable."));
+            if (req.name() != null && !req.name().isBlank()) {
+                student.setFullName(req.name().trim());
+            }
+            if (req.university() != null && !req.university().isBlank()) {
+                student.setUniversity(req.university().trim());
+            }
+            if (req.dimonaHoursLogged() != null) {
+                student.setDimonaHoursLogged(req.dimonaHoursLogged());
+            }
+            if (req.cvFilename() != null) {
+                String cleanCv = req.cvFilename().trim();
+                student.setCvFilename(cleanCv.isEmpty() ? null : cleanCv);
+            }
+            return toStudentProfile(studentRepository.save(student));
+        }
+        if ("enterprise".equals(accountType)) {
+            Enterprise enterprise = enterpriseRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Compte entreprise introuvable."));
+            if (req.companyName() != null && !req.companyName().isBlank()) {
+                enterprise.setCompanyName(req.companyName().trim());
+            }
+            if (req.sector() != null && !req.sector().isBlank()) {
+                String cleanSector = req.sector().trim();
+                if (!vatValidator.isValidSector(cleanSector)) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "Secteur non reconnu.");
+                }
+                enterprise.setSector(cleanSector);
+            }
+            return toEnterpriseProfile(enterpriseRepository.save(enterprise));
+        }
+        throw new ApiException(HttpStatus.BAD_REQUEST, "Type de compte invalide.");
+    }
+
+    @Transactional
+    public void changeOwnPassword(String accountType, Long id, ChangePasswordRequest req) {
+        if ("student".equals(accountType)) {
+            Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Compte étudiant introuvable."));
+            if (!passwordEncoder.matches(req.currentPassword(), student.getPasswordHash())) {
+                throw new ApiException(HttpStatus.UNAUTHORIZED, "Mot de passe actuel incorrect.");
+            }
+            student.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+            studentRepository.save(student);
+            return;
+        }
+        if ("enterprise".equals(accountType)) {
+            Enterprise enterprise = enterpriseRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Compte entreprise introuvable."));
+            if (!passwordEncoder.matches(req.currentPassword(), enterprise.getPasswordHash())) {
+                throw new ApiException(HttpStatus.UNAUTHORIZED, "Mot de passe actuel incorrect.");
+            }
+            enterprise.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+            enterpriseRepository.save(enterprise);
+            return;
+        }
+        throw new ApiException(HttpStatus.BAD_REQUEST, "Type de compte invalide.");
+    }
+
+    @Transactional
+    public void deleteOwnAccount(String accountType, Long id, String currentPassword) {
+        if ("student".equals(accountType)) {
+            Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Compte étudiant introuvable."));
+            if (!passwordEncoder.matches(currentPassword, student.getPasswordHash())) {
+                throw new ApiException(HttpStatus.UNAUTHORIZED, "Mot de passe actuel incorrect.");
+            }
+            userSessionService.revokeAllForAccount("student", id);
+            studentRepository.delete(student);
+            return;
+        }
+        if ("enterprise".equals(accountType)) {
+            Enterprise enterprise = enterpriseRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Compte entreprise introuvable."));
+            if (!passwordEncoder.matches(currentPassword, enterprise.getPasswordHash())) {
+                throw new ApiException(HttpStatus.UNAUTHORIZED, "Mot de passe actuel incorrect.");
+            }
+            userSessionService.revokeAllForAccount("enterprise", id);
+            enterpriseRepository.delete(enterprise);
+            return;
+        }
+        throw new ApiException(HttpStatus.BAD_REQUEST, "Type de compte invalide.");
     }
 
     private UserProfileResponse toStudentProfile(Student s) {
@@ -203,7 +313,8 @@ public class AuthDomainService {
             null,
             null,
             null,
-            null
+            null,
+            s.getCvFilename()
         );
     }
 
@@ -218,7 +329,8 @@ public class AuthDomainService {
             e.getCompanyName(),
             e.getVatNumber(),
             e.getSector(),
-            e.isVerified()
+            e.isVerified(),
+            null
         );
     }
 }

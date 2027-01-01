@@ -19,7 +19,7 @@ flowchart TB
     end
 
     subgraph DataLayer["Couche Données (Database-per-Service — MariaDB / PostgreSQL)"]
-        DB1[("studentgo_auth\nstudents, enterprises,\nadmins, admin_sessions")]
+        DB1[("studentgo_auth\nstudents, enterprises,\nadmins, admin_sessions, user_sessions")]
         DB2[("studentgo_jobs\njobs, applications,\nalerts, contact_messages")]
     end
 
@@ -51,7 +51,7 @@ flowchart TB
 │   ├── auth-service/                        # Micro-service 1 — Comptes, sessions Bearer SHA-256, admin
 │   │   ├── Dockerfile                       # Build Maven 3.9.9 -> Temurin 21 JRE non-root
 │   │   ├── pom.xml                          # Spring Boot 3.4.5, JPA, Validation, BCrypt, Flyway, JUnit 5
-│   │   └── src/main/resources/db/migration/ # V1__init_auth_schema.sql (+ profil PostgreSQL)
+│   │   └── src/main/resources/db/migration/ # V1__init_auth_schema.sql, V2__user_sessions_and_cv (+ PostgreSQL)
 │   └── jobs-service/                        # Micro-service 2 — Offres, modération, anti-scam, candidatures, messages
 │       ├── Dockerfile                       # Build Maven 3.9.9 -> Temurin 21 JRE non-root
 │       ├── pom.xml                          # Spring Boot 3.4.5, JPA, Validation, RestClient, Flyway, JUnit 5
@@ -68,7 +68,7 @@ flowchart TB
 
 ## 3. Tests Automatisés & Pipeline CI/CD
 
-- **`auth-service` (`./mvnw test`) :** **13 tests JUnit 5 / MockMvc** (santé & en-têtes HTTP, inscription/connexion étudiant, isolation stricte étudiant vs entreprise, rejet TVA belge invalide, cycle complet Super Admin + vérification inter-services + réinitialisation BCrypt + révocation logout, limitation de débit par IP `429`).
+- **`auth-service` (`./mvnw test`) :** **14 tests JUnit 5 / MockMvc** (santé & en-têtes HTTP, inscription/connexion étudiant avec jeton Bearer SHA-256, isolation stricte étudiant vs entreprise, rejet TVA belge invalide, paramètres de compte / CV PDF / changement MDP / suppression de compte, cycle complet Super Admin + vérification inter-services + révocation logout, limitation de débit par IP `429`).
 - **`jobs-service` (`./mvnw test`) :** **15 tests JUnit 5 / MockMvc** (détection anti-scam, hachage SHA-256 déterministe, soumission entreprise en `pending_moderation`, contrôle du salaire minimum belge `>= 10,00 €/h`, candidatures, alertes, messages de contact persistés en SQL, protection 401 via mock `AuthServiceClient`, modération complète).
 - **`frontend` (`npm run typecheck && npm test && npm run build`) :** Vérification TypeScript stricte (`0` erreur) + **8 tests unitaires Vitest** + build de production Vite.
 - **Release-Please & Docker Hub :** À chaque fusion d'une Release PR sur `main`, GitHub Actions publie automatiquement les **3 images Docker versionnées** (`studentgo-web:<v>`, `studentgo-auth:<v>`, `studentgo-jobs:<v>`) et met à jour le serveur distant.

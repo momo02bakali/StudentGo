@@ -1,5 +1,6 @@
 export { AcademicDisclaimerModal } from './AcademicDisclaimerModal';
 export { AccountAuthModal } from './AccountAuthModal';
+export { AccountSettingsModal } from './AccountSettingsModal';
 export { AdminJobEditorModal } from './AdminJobEditorModal';
 export { AdminPasswordResetModal } from './AdminPasswordResetModal';
 export { AdminSignInModal } from './AdminSignInModal';
