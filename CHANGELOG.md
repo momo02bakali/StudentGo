@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/momo02bakali/StudentGo/compare/v1.5.0...v1.6.0) (2027-01-01)
+
+
+### Features
+
+* add user account settings, streamlined student quick-apply, and uniform header buttons ([c9e168a](https://github.com/momo02bakali/StudentGo/commit/c9e168a8787f4966d067b422bb21becebaccbaa9))
+
 ## [1.5.0](https://github.com/momo02bakali/StudentGo/compare/v1.4.0...v1.5.0) (2027-01-01)
 
 
