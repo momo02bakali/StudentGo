@@ -12,6 +12,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/**
+ * Translates domain, validation, rate-limit, and unexpected errors into a uniform
+ * `{ "error": "..." }` JSON payload without ever exposing Java/SQL stack traces.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

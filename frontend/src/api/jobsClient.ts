@@ -7,12 +7,17 @@ import type {
 } from '../types';
 import { getAdminToken, setAdminToken } from './authClient';
 
+// Base URL resolved at build/proxy time so `jobs-service` can run on a separate host.
 const JOBS_BASE_URL = (import.meta.env.VITE_JOBS_API_URL as string | undefined)?.replace(/\/+$/, '') || '/api/jobs';
 
 interface ApiErrorPayload {
   error?: string;
 }
 
+/**
+ * Shared HTTP wrapper for `jobs-service` calls.
+ * Attaches the admin Bearer token when requested and clears it automatically on HTTP 401.
+ */
 async function jobsFetch<T>(
   path = '',
   options: { method?: string; body?: unknown; auth?: boolean } = {}
@@ -54,6 +59,7 @@ async function jobsFetch<T>(
   return payload as T;
 }
 
+/** REST client for `jobs-service` (public offers, applications, alerts, contact, and admin moderation). */
 export const jobsClient = {
   async listApprovedJobs(): Promise<JobOffer[]> {
     return await jobsFetch<JobOffer[]>('');

@@ -24,6 +24,10 @@ interface NavbarProps {
   onLogoutAdmin: () => void;
 }
 
+/**
+ * Top navigation header supporting Student, Enterprise, and Super Admin modes,
+ * trilingual switching (FR/NL/EN), and the hidden triple-click admin login trigger.
+ */
 export function Navbar({
   t,
   lang,
@@ -206,8 +210,8 @@ export function Navbar({
                       type="button"
                       onClick={onOpenAccountSettings}
                       className="user-chip-trigger"
-                      title="Paramètres du compte"
-                      aria-label="Paramètres du compte"
+                      title={t.accountSettings || 'Paramètres du compte'}
+                      aria-label={t.accountSettings || 'Paramètres du compte'}
                     >
                       <span aria-hidden="true">👤</span>
                       <span>{currentUser.name.split(' ')[0]}</span>

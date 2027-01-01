@@ -11,6 +11,11 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Web security and cryptographic configuration for `auth-service`.
+ * Registers BCrypt password hashing, a strict CORS origin allowlist, and the
+ * per-IP sliding-window rate limiter on login routes before BCrypt runs.
+ */
 @Configuration
 public class SecurityConfig implements WebMvcConfigurer {
 
@@ -28,6 +33,7 @@ public class SecurityConfig implements WebMvcConfigurer {
         this.loginRateLimitInterceptor = loginRateLimitInterceptor;
     }
 
+    /** BCrypt cost factor 10 balances brute-force resistance with container CPU limits. */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(10);
@@ -35,6 +41,7 @@ public class SecurityConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
+        // Expose rate-limit headers so browser clients can inspect retry windows on HTTP 429.
         registry.addMapping("/api/**")
             .allowedOrigins(allowedOrigins.toArray(String[]::new))
             .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
@@ -44,6 +51,7 @@ public class SecurityConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // Throttle login endpoints before controller/BCrypt execution to prevent credential stuffing.
         registry.addInterceptor(loginRateLimitInterceptor)
             .addPathPatterns(
                 "/api/auth/students/login",

@@ -22,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Core domain service handling isolated Student and Enterprise accounts.
+ * Enforces Belgian business rules (10-digit VAT/BCE validation, minimum legal working age of 15),
+ * BCrypt password hashing, and session revocation on account deletion (GDPR Art. 17).
  */
 @Service
 public class AuthDomainService {
@@ -50,6 +52,10 @@ public class AuthDomainService {
         this.userSessionService = userSessionService;
     }
 
+    /**
+     * Registers a new student in the isolated `students` table with BCrypt password hashing
+     * and Belgian legal minimum age validation when a birth date is supplied.
+     */
     @Transactional
     public UserProfileResponse registerStudent(StudentRegisterRequest req) {
         String email = req.email().trim().toLowerCase();
@@ -85,6 +91,10 @@ public class AuthDomainService {
         return toStudentProfile(student);
     }
 
+    /**
+     * Registers a Belgian enterprise after validating its 10-digit VAT/BCE number and sector,
+     * rejecting duplicate e-mail addresses or VAT numbers with HTTP 409.
+     */
     @Transactional
     public UserProfileResponse registerEnterprise(EnterpriseRegisterRequest req) {
         String email = req.email().trim().toLowerCase();
@@ -285,6 +295,9 @@ public class AuthDomainService {
         throw new ApiException(HttpStatus.BAD_REQUEST, "Type de compte invalide.");
     }
 
+    /**
+     * Changes an authenticated user's password only after confirming the current BCrypt hash.
+     */
     @Transactional
     public void changeOwnPassword(String accountType, Long id, ChangePasswordRequest req) {
         if ("student".equals(accountType)) {
@@ -310,6 +323,10 @@ public class AuthDomainService {
         throw new ApiException(HttpStatus.BAD_REQUEST, "Type de compte invalide.");
     }
 
+    /**
+     * Permanently deletes the caller's own account (GDPR Art. 17 right to erasure) after
+     * verifying their current password and revoking every active Bearer session.
+     */
     @Transactional
     public void deleteOwnAccount(String accountType, Long id, String currentPassword) {
         if ("student".equals(accountType)) {
@@ -335,6 +352,7 @@ public class AuthDomainService {
         throw new ApiException(HttpStatus.BAD_REQUEST, "Type de compte invalide.");
     }
 
+    /** Enforces Belgian student employment age rules (at least 15 years old, realistic upper bound). */
     private void validateBirthDate(LocalDate birthDate) {
         LocalDate today = LocalDate.now();
         if (birthDate.isAfter(today)) {

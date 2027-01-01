@@ -11,6 +11,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/**
+ * Maps domain, validation, and unexpected exceptions in `jobs-service` to a consistent
+ * JSON error body without leaking internal stack traces or SQL details.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

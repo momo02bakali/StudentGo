@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { jobsClient } from '../api/jobsClient';
 import { calculateDimonaQuota } from '../utils/domain';
 
+/**
+ * Interactive Belgian Dimona 650h quota simulator estimating remaining reduced-rate hours
+ * and ONSS solidarity savings (2.71% vs 13.07% standard employee rate).
+ */
 export function DimonaCalculatorView({
   t,
   initialHours
@@ -101,15 +105,19 @@ export function DimonaCalculatorView({
   );
 }
 
-export function AboutView() {
+/** Informational overview of Belgian Dimona regulations and StudentGo's architecture. */
+export function AboutView({ t }: { t: Record<string, string> }) {
   return (
     <>
       <section className="page-hero">
         <div className="container">
-          <div className="hero-badge">🇧🇪 Cadre Réglementaire &amp; Architecture Micro-Services</div>
-          <h1 className="hero-title">À propos de StudentGo.be</h1>
+          <div className="hero-badge">
+            🇧🇪 {t.aboutBadge || 'Cadre Réglementaire & Architecture Micro-Services'}
+          </div>
+          <h1 className="hero-title">{t.aboutTitle || 'À propos de StudentGo.be'}</h1>
           <p className="hero-subtitle">
-            Plateforme belge connectant les étudiants de l'enseignement supérieur et les entreprises vérifiées.
+            {t.aboutSubtitle ||
+              "Plateforme belge connectant les étudiants de l'enseignement supérieur et les entreprises vérifiées."}
           </p>
         </div>
       </section>
@@ -117,31 +125,31 @@ export function AboutView() {
       <section className="container page-section">
         <div className="info-grid">
           <article className="info-card">
-            <h3>⏱️ Contingent Légal Dimona 650h</h3>
+            <h3>⏱️ {t.aboutCard1Title || 'Contingent Légal Dimona 650h'}</h3>
             <p>
-              Chaque étudiant en Belgique dispose d'un contingent annuel de <strong>650 heures</strong> à cotisation
-              ONSS réduite de <strong>2,71%</strong> (contre 13,07% hors contingent).
+              {t.aboutCard1Desc ||
+                "Chaque étudiant en Belgique dispose d'un contingent annuel de 650 heures à cotisation ONSS réduite de 2,71 % (contre 13,07 % hors contingent)."}
             </p>
           </article>
           <article className="info-card">
-            <h3>🛡️ Protection Anti-Fraude &amp; SHA-256</h3>
+            <h3>🛡️ {t.aboutCard2Title || 'Protection Anti-Fraude & SHA-256'}</h3>
             <p>
-              Inspection automatique à la frontière API : détection de mots-clés frauduleux, contrôle du salaire
-              minimum légal belge (≥ 10,00 €/h) et dédoublonnage SHA-256.
+              {t.aboutCard2Desc ||
+                'Inspection automatique à la frontière API : détection de mots-clés frauduleux, contrôle du salaire minimum légal belge (≥ 10,00 €/h) et dédoublonnage SHA-256.'}
             </p>
           </article>
           <article className="info-card">
-            <h3>🏢 Portail Entreprise &amp; Vérification BCE/TVA</h3>
+            <h3>🏢 {t.aboutCard3Title || 'Portail Entreprise & Vérification BCE/TVA'}</h3>
             <p>
-              Comptes étudiants et entreprises isolés en base SQL, validation du numéro TVA/BCE belge (10 chiffres)
-              et modération complète avant publication des offres.
+              {t.aboutCard3Desc ||
+                'Comptes étudiants et entreprises isolés en base SQL, validation du numéro TVA/BCE belge (10 chiffres) et modération complète avant publication des offres.'}
             </p>
           </article>
           <article className="info-card">
-            <h3>🏗️ React + 2 Micro-Services Spring Boot</h3>
+            <h3>🏗️ {t.aboutCard4Title || 'React + 2 Micro-Services Spring Boot'}</h3>
             <p>
-              Interface React + TypeScript découplée de deux micro-services Java Spring Boot indépendants (
-              <code>auth-service</code> et <code>jobs-service</code>) avec migrations Flyway et indépendance SGBD.
+              {t.aboutCard4Desc ||
+                'Interface React + TypeScript découplée de deux micro-services Java Spring Boot indépendants (auth-service et jobs-service) avec migrations Flyway et indépendance SGBD.'}
             </p>
           </article>
         </div>
@@ -150,7 +158,8 @@ export function AboutView() {
   );
 }
 
-export function ContactView() {
+/** Public Contact page backed by `POST /api/jobs/contact` and persisted in SQL (`contact_messages`). */
+export function ContactView({ t }: { t: Record<string, string> }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -173,7 +182,7 @@ export function ContactView() {
       setMessage('');
       setSubmitted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Impossible d'envoyer le message.");
+      setError(err instanceof Error ? err.message : t.contactErrorDefault || "Impossible d'envoyer le message.");
     } finally {
       setSubmitting(false);
     }
@@ -183,11 +192,11 @@ export function ContactView() {
     <>
       <section className="page-hero">
         <div className="container">
-          <div className="hero-badge">✉️ Support Étudiants &amp; Entreprises</div>
-          <h1 className="hero-title">Contactez l'équipe StudentGo</h1>
+          <div className="hero-badge">✉️ {t.contactBadge || 'Support Étudiants & Entreprises'}</div>
+          <h1 className="hero-title">{t.contactTitle || "Contactez l'équipe StudentGo"}</h1>
           <p className="hero-subtitle">
-            Une question sur votre contingent Dimona 650h ou le recrutement étudiant ? Notre équipe vous répond sous
-            24h.
+            {t.contactSubtitle ||
+              'Une question sur votre contingent Dimona 650h ou le recrutement étudiant ? Notre équipe vous répond sous 24h.'}
           </p>
         </div>
       </section>
@@ -195,7 +204,7 @@ export function ContactView() {
       <section className="container page-section">
         <div className="tool-grid">
           <div className="info-card">
-            <h3>📍 Coordonnées Officielles</h3>
+            <h3>📍 {t.contactDetailsTitle || 'Coordonnées Officielles'}</h3>
             <ul
               style={{
                 listStyle: 'none',
@@ -206,26 +215,44 @@ export function ContactView() {
                 fontSize: '0.92rem'
               }}
             >
-              <li>🏢 <strong>Siège :</strong> Boulevard du Triomphe 1, 1050 Bruxelles</li>
-              <li>📧 <strong>Support Étudiants :</strong> support@studentgo.be</li>
-              <li>🤝 <strong>Entreprises :</strong> entreprises@studentgo.be</li>
-              <li>🔒 <strong>RGPD (DPO) :</strong> dpo@studentgo.be</li>
-              <li>🏛️ <strong>BCE :</strong> BE 0842.193.582</li>
+              <li>
+                🏢 <strong>{t.contactHqLabel || 'Siège :'}</strong> Boulevard du Triomphe 1, 1050 Bruxelles
+              </li>
+              <li>
+                📧 <strong>{t.contactStudentSupportLabel || 'Support Étudiants :'}</strong> support@studentgo.be
+              </li>
+              <li>
+                🤝 <strong>{t.contactEnterprisesLabel || 'Entreprises :'}</strong> entreprises@studentgo.be
+              </li>
+              <li>
+                🔒 <strong>RGPD (DPO) :</strong> dpo@studentgo.be
+              </li>
+              <li>
+                🏛️ <strong>BCE :</strong> BE 0842.193.582
+              </li>
             </ul>
           </div>
 
           <div className="info-card">
-            <h3>📨 Envoyer un Message</h3>
+            <h3>📨 {t.contactFormTitle || 'Envoyer un Message'}</h3>
             {submitted ? (
               <div className="success-box" style={{ marginTop: '1rem' }}>
                 <h4 style={{ color: 'var(--accent-emerald)', fontWeight: 800 }}>
-                  ✓ Message envoyé avec succès !
+                  ✓ {t.contactSuccessTitle || 'Message envoyé avec succès !'}
                 </h4>
-                <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: '0.25rem', marginBottom: '0.85rem' }}>
-                  Votre message a été enregistré dans notre base de données. Notre équipe vous répondra sous 24h ouvrables.
+                <p
+                  style={{
+                    fontSize: '0.88rem',
+                    color: 'var(--text-muted)',
+                    marginTop: '0.25rem',
+                    marginBottom: '0.85rem'
+                  }}
+                >
+                  {t.contactSuccessDesc ||
+                    'Votre message a été enregistré dans notre base de données. Notre équipe vous répondra sous 24h ouvrables.'}
                 </p>
                 <button type="button" className="btn-secondary" onClick={() => setSubmitted(false)}>
-                  Envoyer un autre message
+                  {t.contactSendAnother || 'Envoyer un autre message'}
                 </button>
               </div>
             ) : (
@@ -234,7 +261,9 @@ export function ContactView() {
                 style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '1rem' }}
               >
                 <div>
-                  <label className="form-label" htmlFor="c-name">Nom complet *</label>
+                  <label className="form-label" htmlFor="c-name">
+                    {t.fullName || 'Nom complet'} *
+                  </label>
                   <input
                     id="c-name"
                     name="name"
@@ -249,7 +278,9 @@ export function ContactView() {
                   />
                 </div>
                 <div>
-                  <label className="form-label" htmlFor="c-email">Adresse e-mail *</label>
+                  <label className="form-label" htmlFor="c-email">
+                    {t.contactEmailLabel || 'Adresse e-mail'} *
+                  </label>
                   <input
                     id="c-email"
                     name="email"
@@ -263,7 +294,9 @@ export function ContactView() {
                   />
                 </div>
                 <div>
-                  <label className="form-label" htmlFor="c-msg">Votre message *</label>
+                  <label className="form-label" htmlFor="c-msg">
+                    {t.contactMessageLabel || 'Votre message'} *
+                  </label>
                   <textarea
                     id="c-msg"
                     name="message"
@@ -273,12 +306,12 @@ export function ContactView() {
                     className="custom-input no-icon"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Détaillez votre demande..."
+                    placeholder={t.contactMessagePlaceholder || 'Détaillez votre demande...'}
                   />
                 </div>
                 {error && <div style={{ color: 'var(--accent-red)', fontSize: '0.86rem' }}>{error}</div>}
                 <button type="submit" disabled={submitting} className="btn-primary" style={{ width: '100%' }}>
-                  {submitting ? 'Envoi en cours...' : 'Envoyer le message'}
+                  {submitting ? t.contactSending || 'Envoi en cours...' : t.contactSendBtn || 'Envoyer le message'}
                 </button>
               </form>
             )}

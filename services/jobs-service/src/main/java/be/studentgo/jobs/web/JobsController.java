@@ -28,6 +28,11 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST API for `jobs-service` (`/api/jobs`).
+ * Public routes serve approved offers and accept enterprise submissions, applications, alerts,
+ * and contact messages; admin routes delegate Bearer token verification over HTTP to `auth-service`.
+ */
 @RestController
 @RequestMapping("/api/jobs")
 public class JobsController {

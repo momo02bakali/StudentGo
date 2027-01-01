@@ -31,7 +31,7 @@ flowchart TB
 ```
 
 - **Exécution distribuée :** `frontend`, `auth-service` et `jobs-service` ne partagent aucun état en mémoire ni aucun accès croisé aux tables SQL. Il suffit de définir `AUTH_SERVICE_URL` et `JOBS_SERVICE_URL` pour exécuter chaque service sur une machine distincte.
-- **Indépendance vis-à-vis du SGBD (`AA n°2`) :** Les deux services utilisent **Spring Data JPA** et embarquent à la fois les pilotes JDBC **MariaDB/MySQL**, **PostgreSQL** et **H2**. Le changement de moteur SQL s'effectue uniquement via les variables `AUTH_DB_URL` et `JOBS_DB_URL` sans modifier une seule ligne de code Java.
+- **Indépendance vis-à-vis du SGBD (`AA n°2`) :** Les deux services utilisent **Spring Data JPA** et embarquent à la fois les pilotes JDBC **MariaDB/MySQL**, **PostgreSQL** et **H2**. Le changement de moteur SQL s'effectue uniquement par configuration (`AUTH_DB_URL`, `JOBS_DB_URL` et `SPRING_PROFILES_ACTIVE=postgres` pour les migrations PostgreSQL d'`auth-service`) sans modifier une seule ligne de code Java.
 
 ---
 
@@ -71,4 +71,4 @@ flowchart TB
 - **`auth-service` (`./mvnw test`) :** **15 tests JUnit 5 / MockMvc** (santé & en-têtes HTTP, inscription/connexion étudiant avec date de naissance `>= 15 ans` et jeton Bearer SHA-256, isolation stricte étudiant vs entreprise, rejet TVA belge invalide, paramètres de compte / CV PDF / coordonnées entreprise / changement MDP / suppression de compte, cycle complet Super Admin + vérification inter-services + révocation logout, limitation de débit par IP `429`).
 - **`jobs-service` (`./mvnw test`) :** **15 tests JUnit 5 / MockMvc** (détection anti-scam, hachage SHA-256 déterministe, soumission entreprise en `pending_moderation`, contrôle du salaire minimum belge `>= 10,00 €/h`, candidatures, alertes, messages de contact persistés en SQL, protection 401 via mock `AuthServiceClient`, modération complète).
 - **`frontend` (`npm run typecheck && npm test && npm run build`) :** Vérification TypeScript stricte (`0` erreur) + **8 tests unitaires Vitest** + build de production Vite.
-- **Release-Please & Docker Hub :** À chaque fusion d'une Release PR sur `main`, GitHub Actions publie automatiquement les **3 images Docker versionnées** (`studentgo-web:<v>`, `studentgo-auth:<v>`, `studentgo-jobs:<v>`) et met à jour le serveur distant.
+- **Release-Please & GHCR (Docker Hub en option) :** À chaque fusion d'une Release PR sur `main`, GitHub Actions publie automatiquement les **3 images Docker versionnées** (`studentgo-web:<v>`, `studentgo-auth:<v>`, `studentgo-jobs:<v>`) sur GitHub Container Registry (et sur Docker Hub si les secrets correspondants sont définis) et met à jour le serveur distant par SSH.

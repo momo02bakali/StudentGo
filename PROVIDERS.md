@@ -37,7 +37,7 @@ Dans votre dépôt GitHub (*Settings → Secrets and variables → Actions*), aj
 ## 4. Déclencher une Release Versionnée (Release-Please)
 
 1. Poussez vos commits au format Conventional Commits (`feat: ...`, `fix: ...`) sur la branche `main`.
-2. Le job `verify` exécute automatiquement les **30 tests JUnit 5**, les **tests Vitest**, la compilation TypeScript et le `docker build` des 3 images.
+2. Le job `verify` exécute automatiquement les **38 tests automatisés** (30 tests JUnit 5 + 8 tests Vitest), la compilation TypeScript stricte et le `docker build` des 3 images.
 3. Fusionnez la Pull Request ouverte automatiquement par **Release-Please** : GitHub Actions publie alors `studentgo-web:<v>`, `studentgo-auth:<v>` et `studentgo-jobs:<v>` et met automatiquement à jour la stack sur le serveur distant via `docker compose pull && docker compose up -d`.
 
 ---
@@ -54,7 +54,7 @@ chmod +x ~/docker/backup-db.sh ~/docker/restore-db.sh
 ~/docker/backup-db.sh
 
 # 3. Planifier une sauvegarde quotidienne à 03h00 UTC (rétention 14 jours par défaut)
-(crontab -l 2>/dev/null; echo "0 3 * * * /home/ubuntu/docker/backup-db.sh >> /home/ubuntu/backups/studentgo/backup.log 2>&1") | crontab -
+(crontab -l 2>/dev/null; echo "0 3 * * * $HOME/docker/backup-db.sh >> $HOME/backups/studentgo/backup.log 2>&1") | crontab -
 
 # 4. Restaurer une archive si nécessaire (demande confirmation explicite)
 ~/docker/restore-db.sh ~/backups/studentgo/studentgo-db-YYYYMMDD-HHMMSS.sql.gz

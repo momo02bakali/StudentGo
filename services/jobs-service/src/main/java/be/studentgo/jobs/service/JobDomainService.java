@@ -13,6 +13,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Core business service managing student job offers, moderation state transitions,
+ * Belgian statutory minimum wage enforcement (>= 10.00 EUR/h), and server-side anti-scam scoring.
+ */
 @Service
 public class JobDomainService {
 
@@ -107,6 +111,7 @@ public class JobDomainService {
         jobRepository.deleteById(id);
     }
 
+    /** Rejects offers below the Belgian legal hourly floor or outside the curated sector allowlist. */
     private void validateJobInput(JobSubmitRequest req) {
         if (req.wage() == null || req.wage().compareTo(MIN_BELGIAN_WAGE) < 0) {
             throw new ApiException(

@@ -31,6 +31,11 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST controller for authentication, self-service account settings, and admin sessions.
+ * Keeps student, enterprise, and admin authentication flows strictly separated while
+ * exposing `/api/auth/admin/verify` for inter-service calls from `jobs-service`.
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {

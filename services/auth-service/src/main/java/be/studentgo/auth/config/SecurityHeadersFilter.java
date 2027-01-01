@@ -8,6 +8,10 @@ import java.io.IOException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * Attaches baseline defensive HTTP response headers (OWASP A05) to every API response
+ * to block MIME sniffing, clickjacking frames, and cross-origin referrer leakage.
+ */
 @Component
 public class SecurityHeadersFilter extends OncePerRequestFilter {
 

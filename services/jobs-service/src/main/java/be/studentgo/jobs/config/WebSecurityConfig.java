@@ -14,6 +14,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * CORS allowlist and defensive HTTP header filter (OWASP A05) for `jobs-service`.
+ */
 @Configuration
 public class WebSecurityConfig implements WebMvcConfigurer {
 

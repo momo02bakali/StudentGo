@@ -24,6 +24,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Persists and queries job applications, e-mail job alerts, and Contact page messages
+ * inside the `studentgo_jobs` SQL database.
+ */
 @Service
 public class ApplicationAndAlertService {
 
@@ -47,6 +51,7 @@ public class ApplicationAndAlertService {
         this.objectMapper = objectMapper;
     }
 
+    /** Records a student application after confirming the referenced job offer exists (404 otherwise). */
     @Transactional
     public String applyToJob(String jobId, ApplyJobRequest req) {
         if (!jobRepository.existsById(jobId)) {
@@ -67,6 +72,7 @@ public class ApplicationAndAlertService {
         return app.getId();
     }
 
+    /** Joins submitted applications with their parent job metadata for the Super Admin console. */
     @Transactional(readOnly = true)
     public List<ApplicationAdminView> listApplicationsForAdmin() {
         List<Application> apps = applicationRepository.findAllByOrderByCreatedAtDesc();
@@ -126,6 +132,7 @@ public class ApplicationAndAlertService {
         alertRepository.deleteById(id);
     }
 
+    /** Persists a public Contact page inquiry so administrators can triage it in real time. */
     @Transactional
     public String submitContactMessage(ContactMessageRequest req) {
         ContactMessage msg = new ContactMessage();

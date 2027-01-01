@@ -17,6 +17,11 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Super Admin account-management endpoints for viewing isolated student/enterprise lists,
+ * forcing BCrypt password resets, and permanently deleting accounts.
+ * Every route verifies an active 256-bit admin Bearer session via {@link AdminSessionService}.
+ */
 @RestController
 @RequestMapping("/api/auth/admin")
 public class AdminAccountController {

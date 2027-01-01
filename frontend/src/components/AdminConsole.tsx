@@ -31,6 +31,10 @@ interface AdminConsoleProps {
   onDeleteAlert: (id: string) => Promise<void>;
 }
 
+/**
+ * Super Admin dashboard consolidating real-time moderation and account management
+ * across both microservices (jobs, applications, contacts, alerts, enterprises, students).
+ */
 export function AdminConsole({
   t,
   jobs,
@@ -64,7 +68,9 @@ export function AdminConsole({
   const filteredEnterprises = enterprises.filter((ent) => {
     const q = enterpriseQuery.toLowerCase().trim();
     if (!q) return true;
-    return `${ent.companyName} ${ent.email} ${ent.vatNumber} ${ent.sector}`.toLowerCase().includes(q);
+    return `${ent.companyName} ${ent.email} ${ent.vatNumber} ${ent.sector} ${ent.contactName ?? ''} ${ent.city ?? ''}`
+      .toLowerCase()
+      .includes(q);
   });
 
   const filteredStudents = students.filter((stu) => {
@@ -76,7 +82,7 @@ export function AdminConsole({
   return (
     <section className="container tool-page">
       <div style={{ marginBottom: '1.5rem' }}>
-        <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>{t.adminPanel}</h2>
+        <h1 style={{ fontSize: '1.6rem', fontWeight: 800 }}>{t.adminPanel}</h1>
         <p style={{ color: 'var(--text-muted)' }}>{t.adminSubtitle}</p>
       </div>
 

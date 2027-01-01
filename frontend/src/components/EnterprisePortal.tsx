@@ -10,6 +10,10 @@ interface EnterprisePortalProps {
   onSubmitJob: (payload: JobWritePayload) => Promise<JobOffer>;
 }
 
+/**
+ * Enterprise recruitment portal: lets employers submit Dimona 650h offers into the
+ * `jobs-service` moderation queue and auto-fills company details when signed in.
+ */
 export function EnterprisePortal({
   t,
   activeApprovedCount,
@@ -74,7 +78,8 @@ export function EnterprisePortal({
         requirements: [`Langues : ${chosenLangs.join(' / ')}`, 'Contingent Dimona 650h disponible']
       });
       setTitle('');
-      setEmployer('');
+      // Keep the connected enterprise name pre-filled for subsequent job submissions.
+      setEmployer(isConnectedEnterprise ? (currentUser.companyName || currentUser.name || '') : '');
       setDescription('');
       setSubmitted(true);
     } catch (err) {
@@ -97,7 +102,7 @@ export function EnterprisePortal({
         }}
       >
         <div>
-          <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>{t.postJobTitle}</h2>
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 800 }}>{t.postJobTitle}</h1>
           <p style={{ color: 'var(--text-muted)', maxWidth: '640px' }}>{t.employerSubtitle}</p>
         </div>
         <div className="kpi-card" style={{ padding: '0.75rem 1.25rem' }}>

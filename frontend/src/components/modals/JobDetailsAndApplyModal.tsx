@@ -3,6 +3,11 @@ import { jobsClient } from '../../api/jobsClient';
 import type { JobOffer, UserSession } from '../../types';
 import { ModalDialog } from './ModalDialog';
 
+/**
+ * Job detail and quick-apply dialog.
+ * When a student is already signed in, reuses their profile identity and saved default CV
+ * instead of asking them to re-enter name and e-mail on every application.
+ */
 export function JobDetailsAndApplyModal({
   t,
   job,

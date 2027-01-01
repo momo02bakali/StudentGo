@@ -4,6 +4,7 @@ interface FooterProps {
   onNavigateInfo: (tab: 'about' | 'contact') => void;
 }
 
+/** Semantic site footer exposing Belgian legal/GDPR modals and informational navigation links. */
 export function Footer({ t, onOpenLegal, onNavigateInfo }: FooterProps) {
   return (
     <footer className="footer">

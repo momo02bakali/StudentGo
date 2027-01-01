@@ -431,9 +431,9 @@ export function App() {
         ) : activeTab === 'dimona' ? (
           <DimonaCalculatorView t={t} initialHours={currentUser?.role === 'student' ? currentUser.dimonaHoursLogged : null} />
         ) : activeTab === 'about' ? (
-          <AboutView />
+          <AboutView t={t} />
         ) : activeTab === 'contact' ? (
-          <ContactView />
+          <ContactView t={t} />
         ) : (
           <JobsView
             t={t}
@@ -484,7 +484,7 @@ export function App() {
       )}
 
       {showCookieBanner && !showStudyDisclaimer && (
-        <CookieConsentBanner onSelect={saveCookieConsent} />
+        <CookieConsentBanner t={t} onSelect={saveCookieConsent} />
       )}
 
       {modal.kind === 'job_detail' && (
